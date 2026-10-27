@@ -13,3 +13,10 @@ venv/
 
 # 依赖（后续 src 实现时按需补充）
 node_modules/
+
+# PPT 工程运行日志（本地生成，不入库）
+.slidep/*.log
+.slidep/commands.jsonl
+
+# Agent 工作区数据（个人记忆与运行态，不入库）
+.workbuddy/
