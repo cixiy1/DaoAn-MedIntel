@@ -1,0 +1,43 @@
+<Slide style={{ padding: '60px', background: '#FFFFFF', fontFamily: '"Microsoft YaHei", Arial, sans-serif' }}>
+  <Box style={{ height: '100%', flexDirection: 'row', gap: 56 }}>
+    <Box style={{ width: 300, flexDirection: 'column', justifyContent: 'center' }}>
+      <Text style={{ fontSize: 20, color: '#15803D', fontWeight: 'bold', letterSpacing: 3 }}>CONTENTS</Text>
+      <Text style={{ fontSize: 60, fontWeight: 'bold', color: '#1E293B', marginTop: 10 }}>目录</Text>
+      <Box style={{ width: 64, height: 5, background: '#CA8A04', borderRadius: 3, marginTop: 18 }} />
+    </Box>
+    <Box style={{ flex: 1, flexDirection: 'column', justifyContent: 'center', gap: 26 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'baseline', gap: 24 }}>
+        <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#15803D' }}>01</Text>
+        <Box style={{ flex: 1 }}>
+          <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#1E293B' }}>背景与概述</Text>
+          <Text style={{ fontSize: 16, color: '#64748B', marginTop: 4 }}>赛题解读 · 行业痛点 · 项目定位</Text>
+        </Box>
+        <Text style={{ fontSize: 16, color: '#94A3B8' }}>P03</Text>
+      </Box>
+      <Box style={{ flexDirection: 'row', alignItems: 'baseline', gap: 24 }}>
+        <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#15803D' }}>02</Text>
+        <Box style={{ flex: 1 }}>
+          <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#1E293B' }}>技术与功能设计</Text>
+          <Text style={{ fontSize: 16, color: '#64748B', marginTop: 4 }}>总体架构 · 多模型协同 · 功能模块</Text>
+        </Box>
+        <Text style={{ fontSize: 16, color: '#94A3B8' }}>P06</Text>
+      </Box>
+      <Box style={{ flexDirection: 'row', alignItems: 'baseline', gap: 24 }}>
+        <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#15803D' }}>03</Text>
+        <Box style={{ flex: 1 }}>
+          <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#1E293B' }}>三层安全防护</Text>
+          <Text style={{ fontSize: 16, color: '#64748B', marginTop: 4 }}>数据 · 模型 · 应用 三维度闭环</Text>
+        </Box>
+        <Text style={{ fontSize: 16, color: '#94A3B8' }}>P11</Text>
+      </Box>
+      <Box style={{ flexDirection: 'row', alignItems: 'baseline', gap: 24 }}>
+        <Text style={{ fontSize: 40, fontWeight: 'bold', color: '#15803D' }}>04</Text>
+        <Box style={{ flex: 1 }}>
+          <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#1E293B' }}>创新与交付</Text>
+          <Text style={{ fontSize: 16, color: '#64748B', marginTop: 4 }}>创新点 · 演示规划 · 交付物</Text>
+        </Box>
+        <Text style={{ fontSize: 16, color: '#94A3B8' }}>P17</Text>
+      </Box>
+    </Box>
+  </Box>
+</Slide>

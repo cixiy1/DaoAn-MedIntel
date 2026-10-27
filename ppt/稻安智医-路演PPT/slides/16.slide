@@ -1,0 +1,43 @@
+<Slide style={{ padding: '60px', background: '#FFFFFF', fontFamily: '"Microsoft YaHei", Arial, sans-serif' }}>
+  <Box style={{ height: '100%', flexDirection: 'column' }}>
+    <Box style={{ marginBottom: 20 }}>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#15803D' }}>安全可验证：攻击→防护→审计闭环</Text>
+      <Box style={{ width: '100%', height: 2, background: '#15803D', marginTop: 12 }} />
+    </Box>
+    <Box style={{ flex: 1, flexDirection: 'column', justifyContent: 'center' }}>
+      <Box style={{ background: '#F8FAFC', borderRadius: 12, padding: 16, border: '1px solid #E2E8F0' }}>
+        <Table
+          style={{ width: '100%', height: '100%' }}
+          defaultTextStyle={{ fontSize: 15, textAlign: 'left', color: '#1E293B' }}
+          defaultCellStyle={{
+            border: {
+              left: { width: 1, color: '#E2E8F0' },
+              right: { width: 1, color: '#E2E8F0' },
+              top: { width: 1, color: '#E2E8F0' },
+              bottom: { width: 1, color: '#E2E8F0' },
+            },
+            padding: 9,
+          }}
+          cells={[
+            [
+              { text: '攻击输入', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#15803D' } } },
+              { text: '防护动作', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#15803D' } } },
+              { text: '系统响应', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#15803D' } } },
+              { text: '审计证据', textStyle: { bold: true, color: '#FFFFFF' }, cellStyle: { background: { color: '#15803D' } } },
+            ],
+            ['非水稻 / 模糊图', '视觉模型拒识', '转人工复核，返回提示', '拦截日志：低置信度样本'],
+            ['提示词注入指令', '输入隔离 + 指令约束', '拒绝执行外部指令', '安全日志：注入拦截记录'],
+            ['越权访问他人历史', 'RBAC 权限校验', '返回空结果，拒绝访问', '审计日志：越权尝试告警'],
+          ]}
+        />
+      </Box>
+      <Box style={{ marginTop: 14, background: '#FEF3C7', borderRadius: 10, padding: 14, border: '1px solid #CA8A04' }}>
+        <Text style={{ fontSize: 16, color: '#92400E', lineHeight: 1.6 }}>每个防护措施均绑定"攻击样例 + 系统响应 + 审计日志"，不做纯架构图式说明。</Text>
+      </Box>
+    </Box>
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 12 }}>
+      <Text style={{ fontSize: 14, color: '#64748B' }}>稻安智医 · BRICS2026-ST-143</Text>
+      <Text style={{ fontSize: 14, color: '#64748B' }}>16 / 18</Text>
+    </Box>
+  </Box>
+</Slide>

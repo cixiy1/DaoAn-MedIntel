@@ -1,0 +1,32 @@
+<Slide style={{ padding: '60px', background: '#FFFFFF', fontFamily: '"Microsoft YaHei", Arial, sans-serif' }}>
+  <Box style={{ height: '100%', flexDirection: 'column' }}>
+    <Box style={{ marginBottom: 22 }}>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#15803D' }}>数据安全：上传即脱敏，存储即隔离</Text>
+      <Box style={{ width: '100%', height: 2, background: '#15803D', marginTop: 12 }} />
+    </Box>
+    <Box style={{ flex: 1, flexDirection: 'row', gap: 32 }}>
+      <Box style={{ width: 300, background: '#15803D', borderRadius: 14, padding: 28, justifyContent: 'center' }}>
+        <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#FFFFFF' }}>数据安全</Text>
+        <Text style={{ fontSize: 16, color: '#DCFCE7', marginTop: 12, lineHeight: 1.6 }}>守住用户隐私与数据边界，防止位置与身份泄露。</Text>
+      </Box>
+      <Box style={{ flex: 1, flexDirection: 'column', justifyContent: 'center', gap: 16 }}>
+        <Box style={{ background: '#F8FAFC', borderRadius: 10, padding: 18, border: '1px solid #E2E8F0' }}>
+          <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#15803D' }}>EXIF 剥离</Text>
+          <Text style={{ fontSize: 16, color: '#475569', marginTop: 6, lineHeight: 1.6 }}>图像落盘前清除 GPS、设备、时间等元数据，阻断位置隐私泄露。</Text>
+        </Box>
+        <Box style={{ background: '#F8FAFC', borderRadius: 10, padding: 18, border: '1px solid #E2E8F0' }}>
+          <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#15803D' }}>日志脱敏</Text>
+          <Text style={{ fontSize: 16, color: '#475569', marginTop: 6, lineHeight: 1.6 }}>审计日志不落明文手机号、精确地块等敏感字段。</Text>
+        </Box>
+        <Box style={{ background: '#F8FAFC', borderRadius: 10, padding: 18, border: '1px solid #E2E8F0' }}>
+          <Text style={{ fontSize: 19, fontWeight: 'bold', color: '#15803D' }}>存储隔离</Text>
+          <Text style={{ fontSize: 16, color: '#475569', marginTop: 6, lineHeight: 1.6 }}>诊断历史按账户隔离，越权访问返回空结果。</Text>
+        </Box>
+      </Box>
+    </Box>
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 14 }}>
+      <Text style={{ fontSize: 14, color: '#64748B' }}>稻安智医 · BRICS2026-ST-143</Text>
+      <Text style={{ fontSize: 14, color: '#64748B' }}>13 / 18</Text>
+    </Box>
+  </Box>
+</Slide>

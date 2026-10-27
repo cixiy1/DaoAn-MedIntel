@@ -1,0 +1,11 @@
+<Slide style={{ padding: '60px', background: '#15803D', fontFamily: '"Microsoft YaHei", Arial, sans-serif' }}>
+  <Box style={{ height: '100%', flexDirection: 'row', alignItems: 'center', gap: 48 }}>
+    <Text style={{ fontSize: 200, fontWeight: 'bold', color: '#FFFFFF', opacity: 0.92 }}>02</Text>
+    <Box style={{ width: 2, height: 200, background: '#BBF7D0' }} />
+    <Box style={{ flex: 1 }}>
+      <Text style={{ fontSize: 20, color: '#BBF7D0', letterSpacing: 3 }}>CHAPTER 02</Text>
+      <Text style={{ fontSize: 52, fontWeight: 'bold', color: '#FFFFFF', marginTop: 12 }}>技术与功能设计</Text>
+      <Text style={{ fontSize: 18, color: '#DCFCE7', marginTop: 18 }}>总体架构 · 多模型协同 · 功能模块 · 诊疗链路</Text>
+    </Box>
+  </Box>
+</Slide>

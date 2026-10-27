@@ -1,0 +1,48 @@
+<Slide style={{ padding: '60px', background: '#FFFFFF', fontFamily: '"Microsoft YaHei", Arial, sans-serif' }}>
+  <Box style={{ height: '100%', flexDirection: 'column' }}>
+    <Box style={{ marginBottom: 20 }}>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#15803D' }}>诊疗链路：六步可信闭环</Text>
+      <Box style={{ width: '100%', height: 2, background: '#15803D', marginTop: 12 }} />
+    </Box>
+    <Box style={{ flex: 1, flexDirection: 'column', justifyContent: 'center', gap: 16 }}>
+      <Box style={{ flexDirection: 'row', gap: 10, alignItems: 'stretch' }}>
+        <Box style={{ flex: 1, background: '#15803D', borderRadius: 10, padding: 16, alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#FFFFFF' }}>① 图像识别</Text>
+        </Box>
+        <Box style={{ alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 24, color: '#15803D' }}>→</Text></Box>
+        <Box style={{ flex: 1, background: '#ECFDF5', borderRadius: 10, padding: 16, alignItems: 'center', justifyContent: 'center', border: '1px solid #D1FAE5' }}>
+          <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#15803D' }}>② 信息补充</Text>
+        </Box>
+        <Box style={{ alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 24, color: '#15803D' }}>→</Text></Box>
+        <Box style={{ flex: 1, background: '#ECFDF5', borderRadius: 10, padding: 16, alignItems: 'center', justifyContent: 'center', border: '1px solid #D1FAE5' }}>
+          <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#15803D' }}>③ 知识检索</Text>
+        </Box>
+      </Box>
+      <Box style={{ flexDirection: 'row', gap: 10, alignItems: 'stretch' }}>
+        <Box style={{ flex: 1, background: '#ECFDF5', borderRadius: 10, padding: 16, alignItems: 'center', justifyContent: 'center', border: '1px solid #D1FAE5' }}>
+          <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#15803D' }}>④ 可信建议</Text>
+        </Box>
+        <Box style={{ alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 24, color: '#15803D' }}>→</Text></Box>
+        <Box style={{ flex: 1, background: '#FEF3C7', borderRadius: 10, padding: 16, alignItems: 'center', justifyContent: 'center', border: '1px solid #CA8A04' }}>
+          <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#92400E' }}>⑤ 安全校验</Text>
+        </Box>
+        <Box style={{ alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontSize: 24, color: '#15803D' }}>→</Text></Box>
+        <Box style={{ flex: 1, background: '#1E293B', borderRadius: 10, padding: 16, alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#FFFFFF' }}>⑥ 记录留存</Text>
+        </Box>
+      </Box>
+      <Box style={{ flexDirection: 'row', gap: 16, marginTop: 4 }}>
+        <Box style={{ flex: 1, background: '#F8FAFC', borderRadius: 10, padding: 14, border: '1px solid #E2E8F0' }}>
+          <Text style={{ fontSize: 15, color: '#475569', lineHeight: 1.6 }}>每一步均留痕，异常环节触发拒识或人工复核，保证结果可追溯。</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#F8FAFC', borderRadius: 10, padding: 14, border: '1px solid #E2E8F0' }}>
+          <Text style={{ fontSize: 15, color: '#475569', lineHeight: 1.6 }}>安全校验独立成环，与诊断解耦，可在任意环节拦截风险输入。</Text>
+        </Box>
+      </Box>
+    </Box>
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 14 }}>
+      <Text style={{ fontSize: 14, color: '#64748B' }}>稻安智医 · BRICS2026-ST-143</Text>
+      <Text style={{ fontSize: 14, color: '#64748B' }}>10 / 18</Text>
+    </Box>
+  </Box>
+</Slide>

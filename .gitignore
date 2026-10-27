@@ -1,0 +1,15 @@
+# macOS system files
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 本地环境与密钥
+.env
+.env.local
+
+# 依赖（后续 src 实现时按需补充）
+node_modules/

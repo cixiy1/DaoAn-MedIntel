@@ -1,0 +1,33 @@
+<Slide style={{ padding: '60px', background: '#FFFFFF', fontFamily: '"Microsoft YaHei", Arial, sans-serif' }}>
+  <Box style={{ height: '100%', flexDirection: 'column' }}>
+    <Box style={{ marginBottom: 24 }}>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#15803D' }}>项目概述：基层可用的水稻病害辅助诊疗系统</Text>
+      <Box style={{ width: '100%', height: 2, background: '#15803D', marginTop: 12 }} />
+    </Box>
+    <Box style={{ flex: 1, flexDirection: 'column', justifyContent: 'center', gap: 22 }}>
+      <Text style={{ fontSize: 19, color: '#1E293B', lineHeight: 1.7 }}>
+        稻安智医面向基层农技人员与种植户，以"多模态 AI + 可信知识库 + 三层安全防护"为核心，
+        覆盖"图像识别 → 信息补充 → 知识检索 → 可信建议 → 安全校验 → 记录留存"的完整诊疗链路。
+        系统定位为<Text style={{ fontWeight: 'bold', color: '#15803D' }}>辅助决策工具，不替代</Text>农技人员现场鉴定。
+      </Text>
+      <Box style={{ flexDirection: 'row', gap: 20, marginTop: 8 }}>
+        <Box style={{ flex: 1, background: '#F0FDF4', borderRadius: 12, padding: 22, border: '1px solid #D1FAE5' }}>
+          <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#15803D' }}>多模态识别</Text>
+          <Text style={{ fontSize: 16, color: '#475569', marginTop: 8, lineHeight: 1.6 }}>视觉模型初判病害类别与置信度，触发后续解释</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#F0FDF4', borderRadius: 12, padding: 22, border: '1px solid #D1FAE5' }}>
+          <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#15803D' }}>可信知识库</Text>
+          <Text style={{ fontSize: 16, color: '#475569', marginTop: 8, lineHeight: 1.6 }}>RAG 检索本地病虫害知识，回答须引用来源</Text>
+        </Box>
+        <Box style={{ flex: 1, background: '#F0FDF4', borderRadius: 12, padding: 22, border: '1px solid #D1FAE5' }}>
+          <Text style={{ fontSize: 21, fontWeight: 'bold', color: '#15803D' }}>三层安全</Text>
+          <Text style={{ fontSize: 16, color: '#475569', marginTop: 8, lineHeight: 1.6 }}>数据 / 模型 / 应用维度均设可验证防护措施</Text>
+        </Box>
+      </Box>
+    </Box>
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 16 }}>
+      <Text style={{ fontSize: 14, color: '#64748B' }}>稻安智医 · BRICS2026-ST-143</Text>
+      <Text style={{ fontSize: 14, color: '#64748B' }}>05 / 18</Text>
+    </Box>
+  </Box>
+</Slide>

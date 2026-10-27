@@ -1,0 +1,33 @@
+<Slide style={{ padding: '60px', background: '#FFFFFF', fontFamily: '"Microsoft YaHei", Arial, sans-serif' }}>
+  <Box style={{ height: '100%', flexDirection: 'column' }}>
+    <Box style={{ marginBottom: 20 }}>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#15803D' }}>总体架构：前后端分离 + 三层防护</Text>
+      <Box style={{ width: '100%', height: 2, background: '#15803D', marginTop: 12 }} />
+    </Box>
+    <Box style={{ flex: 1, flexDirection: 'column', justifyContent: 'center', gap: 12 }}>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', background: '#F0FDF4', borderRadius: 10, padding: '16px 24px', border: '1px solid #D1FAE5' }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#15803D', width: 200 }}>前端层</Text>
+        <Text style={{ fontSize: 18, color: '#1E293B' }}>Vue 3 + Element Plus：图像上传、诊断结果、农业问答、历史记录</Text>
+      </Box>
+      <Text style={{ fontSize: 22, color: '#94A3B8', textAlign: 'center' }}>↓</Text>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', background: '#F0FDF4', borderRadius: 10, padding: '16px 24px', border: '1px solid #D1FAE5' }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#15803D', width: 200 }}>接入层</Text>
+        <Text style={{ fontSize: 18, color: '#1E293B' }}>FastAPI：文件校验、EXIF 剥离、JWT 鉴权、限流</Text>
+      </Box>
+      <Text style={{ fontSize: 22, color: '#94A3B8', textAlign: 'center' }}>↓</Text>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', background: '#ECFDF5', borderRadius: 10, padding: '16px 24px', border: '2px solid #15803D' }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#15803D', width: 200 }}>智能层</Text>
+        <Text style={{ fontSize: 18, color: '#1E293B' }}>视觉分类（ResNet18 / MobileNetV3）+ LLM（Qwen / DeepSeek）+ FAISS 向量检索（RAG）</Text>
+      </Box>
+      <Text style={{ fontSize: 22, color: '#94A3B8', textAlign: 'center' }}>↓</Text>
+      <Box style={{ flexDirection: 'row', alignItems: 'center', background: '#F0FDF4', borderRadius: 10, padding: '16px 24px', border: '1px solid #D1FAE5' }}>
+        <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#15803D', width: 200 }}>数据层</Text>
+        <Text style={{ fontSize: 18, color: '#1E293B' }}>SQLite：诊断历史 + 安全审计日志（按账户隔离）</Text>
+      </Box>
+    </Box>
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 14 }}>
+      <Text style={{ fontSize: 14, color: '#64748B' }}>稻安智医 · BRICS2026-ST-143</Text>
+      <Text style={{ fontSize: 14, color: '#64748B' }}>07 / 18</Text>
+    </Box>
+  </Box>
+</Slide>

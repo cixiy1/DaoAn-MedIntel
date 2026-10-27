@@ -1,0 +1,120 @@
+=== boot pid=54727 ts=2026-10-27 21:10:48.781 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js create ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx ===
+[2026-10-27 21:10:48.781] [INFO ] [pid=54727] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+=== boot pid=56983 ts=2026-10-27 21:15:40.926 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/01.slide ===
+[2026-10-27 21:15:40.926] [INFO ] [pid=56983] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:15:40.953] [ERROR] [pid=56983] [http] editorStatus http 404 url=http://127.0.0.1:39099/localapi/editor/status req={"file_path":"/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx"} resp={"code":-1,"message":"no editor open for file_path=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx"} ms=25
+[2026-10-27 21:15:40.954] [WARN ] [pid=56983] [slide-version] no editor for filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx, trigger reopen
+[2026-10-27 21:15:40.957] [ERROR] [pid=56983] [http] editorStatus http 404 url=http://127.0.0.1:39099/localapi/editor/status req={"file_path":"/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx"} resp={"code":-1,"message":"no editor open for file_path=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx"} ms=1
+[2026-10-27 21:15:40.957] [INFO ] [pid=56983] [open-file] open send url=http://127.0.0.1:39099/localapi/open filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+[2026-10-27 21:15:40.961] [INFO ] [pid=56983] [open-file] open ok fileId=B6AEF267 fileType=slide filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx ms=3
+[2026-10-27 21:15:40.962] [INFO ] [pid=56983] [slide-version] fileId=B6AEF267 version=0 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=57001 ts=2026-10-27 21:15:42.642 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/02.slide ===
+[2026-10-27 21:15:42.642] [INFO ] [pid=57001] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:15:42.669] [INFO ] [pid=57001] [slide-version] fileId=B6AEF267 version=0 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=57026 ts=2026-10-27 21:15:44.815 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/03.slide ===
+[2026-10-27 21:15:44.815] [INFO ] [pid=57026] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:15:44.842] [INFO ] [pid=57026] [slide-version] fileId=B6AEF267 version=1 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=57045 ts=2026-10-27 21:15:46.833 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/04.slide ===
+[2026-10-27 21:15:46.833] [INFO ] [pid=57045] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:15:46.860] [INFO ] [pid=57045] [slide-version] fileId=B6AEF267 version=2 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=57065 ts=2026-10-27 21:15:48.992 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/05.slide ===
+[2026-10-27 21:15:48.991] [INFO ] [pid=57065] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:15:49.019] [INFO ] [pid=57065] [slide-version] fileId=B6AEF267 version=3 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=57101 ts=2026-10-27 21:15:51.120 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/06.slide ===
+[2026-10-27 21:15:51.120] [INFO ] [pid=57101] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:15:51.147] [INFO ] [pid=57101] [slide-version] fileId=B6AEF267 version=4 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=57119 ts=2026-10-27 21:15:53.165 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/07.slide ===
+[2026-10-27 21:15:53.164] [INFO ] [pid=57119] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:15:53.192] [INFO ] [pid=57119] [slide-version] fileId=B6AEF267 version=5 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=57149 ts=2026-10-27 21:15:55.392 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/08.slide ===
+[2026-10-27 21:15:55.392] [INFO ] [pid=57149] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:15:55.419] [INFO ] [pid=57149] [slide-version] fileId=B6AEF267 version=6 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=57168 ts=2026-10-27 21:15:57.561 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/09.slide ===
+[2026-10-27 21:15:57.561] [INFO ] [pid=57168] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:15:57.588] [INFO ] [pid=57168] [slide-version] fileId=B6AEF267 version=7 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=57205 ts=2026-10-27 21:15:59.745 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/10.slide ===
+[2026-10-27 21:15:59.745] [INFO ] [pid=57205] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:15:59.772] [INFO ] [pid=57205] [slide-version] fileId=B6AEF267 version=8 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=57224 ts=2026-10-27 21:16:01.925 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/11.slide ===
+[2026-10-27 21:16:01.924] [INFO ] [pid=57224] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:16:01.952] [INFO ] [pid=57224] [slide-version] fileId=B6AEF267 version=9 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=57250 ts=2026-10-27 21:16:03.989 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/12.slide ===
+[2026-10-27 21:16:03.989] [INFO ] [pid=57250] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:16:04.016] [INFO ] [pid=57250] [slide-version] fileId=B6AEF267 version=10 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=57273 ts=2026-10-27 21:16:06.123 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/13.slide ===
+[2026-10-27 21:16:06.123] [INFO ] [pid=57273] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:16:06.150] [INFO ] [pid=57273] [slide-version] fileId=B6AEF267 version=11 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=57292 ts=2026-10-27 21:16:08.281 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/14.slide ===
+[2026-10-27 21:16:08.280] [INFO ] [pid=57292] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:16:08.307] [INFO ] [pid=57292] [slide-version] fileId=B6AEF267 version=12 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=57328 ts=2026-10-27 21:16:10.450 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/15.slide ===
+[2026-10-27 21:16:10.449] [INFO ] [pid=57328] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:16:10.477] [INFO ] [pid=57328] [slide-version] fileId=B6AEF267 version=13 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=57348 ts=2026-10-27 21:16:13.321 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/16.slide ===
+[2026-10-27 21:16:13.321] [INFO ] [pid=57348] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:16:13.353] [INFO ] [pid=57348] [slide-version] fileId=B6AEF267 version=14 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=57374 ts=2026-10-27 21:16:15.626 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/17.slide ===
+[2026-10-27 21:16:15.626] [INFO ] [pid=57374] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:16:15.654] [INFO ] [pid=57374] [slide-version] fileId=B6AEF267 version=15 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=57394 ts=2026-10-27 21:16:18.236 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/18.slide ===
+[2026-10-27 21:16:18.236] [INFO ] [pid=57394] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:16:18.285] [INFO ] [pid=57394] [slide-version] fileId=B6AEF267 version=16 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=57605 ts=2026-10-27 21:16:46.946 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/01.slide ===
+[2026-10-27 21:16:46.946] [INFO ] [pid=57605] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:16:46.978] [INFO ] [pid=57605] [slide-version] fileId=B6AEF267 version=17 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=57852 ts=2026-10-27 21:17:15.905 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js create ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx ===
+[2026-10-27 21:17:15.904] [INFO ] [pid=57852] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+=== boot pid=57861 ts=2026-10-27 21:17:17.623 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/01.slide ===
+[2026-10-27 21:17:17.623] [INFO ] [pid=57861] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:17:17.651] [INFO ] [pid=57861] [slide-version] fileId=927CEADF version=0 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=57879 ts=2026-10-27 21:17:19.930 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/02.slide ===
+[2026-10-27 21:17:19.930] [INFO ] [pid=57879] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:17:19.968] [INFO ] [pid=57879] [slide-version] fileId=927CEADF version=1 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=57918 ts=2026-10-27 21:17:22.651 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/03.slide ===
+[2026-10-27 21:17:22.651] [INFO ] [pid=57918] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:17:22.688] [INFO ] [pid=57918] [slide-version] fileId=927CEADF version=2 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=57942 ts=2026-10-27 21:17:24.814 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/04.slide ===
+[2026-10-27 21:17:24.813] [INFO ] [pid=57942] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:17:24.845] [INFO ] [pid=57942] [slide-version] fileId=927CEADF version=3 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=57961 ts=2026-10-27 21:17:27.203 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/05.slide ===
+[2026-10-27 21:17:27.203] [INFO ] [pid=57961] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:17:27.241] [INFO ] [pid=57961] [slide-version] fileId=927CEADF version=4 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=57982 ts=2026-10-27 21:17:29.775 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/06.slide ===
+[2026-10-27 21:17:29.775] [INFO ] [pid=57982] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:17:29.806] [INFO ] [pid=57982] [slide-version] fileId=927CEADF version=5 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=58020 ts=2026-10-27 21:17:32.097 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/07.slide ===
+[2026-10-27 21:17:32.097] [INFO ] [pid=58020] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:17:32.128] [INFO ] [pid=58020] [slide-version] fileId=927CEADF version=6 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=58040 ts=2026-10-27 21:17:34.322 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/08.slide ===
+[2026-10-27 21:17:34.322] [INFO ] [pid=58040] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:17:34.349] [INFO ] [pid=58040] [slide-version] fileId=927CEADF version=7 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=58064 ts=2026-10-27 21:17:36.841 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/09.slide ===
+[2026-10-27 21:17:36.841] [INFO ] [pid=58064] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:17:36.872] [INFO ] [pid=58064] [slide-version] fileId=927CEADF version=8 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=58086 ts=2026-10-27 21:17:39.665 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/10.slide ===
+[2026-10-27 21:17:39.665] [INFO ] [pid=58086] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:17:39.702] [INFO ] [pid=58086] [slide-version] fileId=927CEADF version=9 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=58124 ts=2026-10-27 21:17:42.097 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/11.slide ===
+[2026-10-27 21:17:42.097] [INFO ] [pid=58124] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:17:42.129] [INFO ] [pid=58124] [slide-version] fileId=927CEADF version=10 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=58144 ts=2026-10-27 21:17:44.183 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/12.slide ===
+[2026-10-27 21:17:44.182] [INFO ] [pid=58144] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:17:44.214] [INFO ] [pid=58144] [slide-version] fileId=927CEADF version=11 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=58168 ts=2026-10-27 21:17:46.736 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/13.slide ===
+[2026-10-27 21:17:46.736] [INFO ] [pid=58168] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:17:46.768] [INFO ] [pid=58168] [slide-version] fileId=927CEADF version=12 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=58189 ts=2026-10-27 21:17:49.268 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/14.slide ===
+[2026-10-27 21:17:49.268] [INFO ] [pid=58189] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:17:49.305] [INFO ] [pid=58189] [slide-version] fileId=927CEADF version=13 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=58227 ts=2026-10-27 21:17:51.571 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/15.slide ===
+[2026-10-27 21:17:51.571] [INFO ] [pid=58227] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:17:51.598] [INFO ] [pid=58227] [slide-version] fileId=927CEADF version=14 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=58246 ts=2026-10-27 21:17:54.210 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/16.slide ===
+[2026-10-27 21:17:54.210] [INFO ] [pid=58246] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:17:54.262] [INFO ] [pid=58246] [slide-version] fileId=927CEADF version=15 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=58276 ts=2026-10-27 21:17:56.793 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/17.slide ===
+[2026-10-27 21:17:56.792] [INFO ] [pid=58276] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:17:56.830] [INFO ] [pid=58276] [slide-version] fileId=927CEADF version=16 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx
+=== boot pid=58297 ts=2026-10-27 21:17:59.359 cwd=/Users/yuki/WorkBuddy/DaoAn MedIntel argv=/Users/yuki/.workbuddy/binaries/node/versions/22.22.2-6/lib/node_modules/@tencent/slidep/dist/index.js upsert-dsl ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx --dsl-file ppt/稻安智医-路演PPT/slides/18.slide ===
+[2026-10-27 21:17:59.359] [INFO ] [pid=58297] [server-url] baseUrl=http://127.0.0.1:39099 source=env
+[2026-10-27 21:17:59.390] [INFO ] [pid=58297] [slide-version] fileId=927CEADF version=17 filePath=/Users/yuki/WorkBuddy/DaoAn MedIntel/ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx

@@ -1,0 +1,19 @@
+<Slide style={{ padding: '60px', background: '#F0FDF4', fontFamily: '"Microsoft YaHei", Arial, sans-serif' }}>
+  <Box style={{ height: '100%', flexDirection: 'row' }}>
+    <Box style={{ width: 10, background: '#15803D', borderRadius: 6, marginRight: 36 }} />
+    <Box style={{ flex: 1, flexDirection: 'column', justifyContent: 'center' }}>
+      <Text style={{ fontSize: 72, fontWeight: 'bold', color: '#15803D', letterSpacing: 6 }}>稻安智医</Text>
+      <Text style={{ fontSize: 24, color: '#1E293B', marginTop: 18 }}>基于多模态 AI 的水稻病虫害智能诊疗与安全防护系统</Text>
+      <Box style={{ width: '100%', height: 1, background: '#BBF7D0', marginVertical: 28 }} />
+      <Text style={{ fontSize: 16, color: '#64748B', lineHeight: 1.7 }}>
+        2026"一带一路"暨金砖国家技能发展与技术创新大赛<br />
+        AI+应用创新与安全设计赛项（BRICS2026-ST-143）
+      </Text>
+      <Box style={{ marginTop: 36, flexDirection: 'row', gap: 28, alignItems: 'center' }}>
+        <Text style={{ fontSize: 16, color: '#15803D', fontWeight: 'bold' }}>本科组 · 西南赛区</Text>
+        <Box style={{ width: 1, height: 18, background: '#BBF7D0' }} />
+        <Text style={{ fontSize: 16, color: '#64748B' }}>参赛编号：〔待报名后填写〕</Text>
+      </Box>
+    </Box>
+  </Box>
+</Slide>

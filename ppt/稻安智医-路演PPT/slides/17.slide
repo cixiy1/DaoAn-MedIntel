@@ -1,0 +1,37 @@
+<Slide style={{ padding: '60px', background: '#FFFFFF', fontFamily: '"Microsoft YaHei", Arial, sans-serif' }}>
+  <Box style={{ height: '100%', flexDirection: 'column' }}>
+    <Box style={{ marginBottom: 22 }}>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#15803D' }}>创新点与交付物</Text>
+      <Box style={{ width: '100%', height: 2, background: '#15803D', marginTop: 12 }} />
+    </Box>
+    <Box style={{ flex: 1, flexDirection: 'row', gap: 36 }}>
+      <Box style={{ flex: 1, flexDirection: 'column', justifyContent: 'center', gap: 14 }}>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#15803D', marginBottom: 4 }}>创新点</Text>
+        <Box style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
+          <Text style={{ fontSize: 17, color: '#CA8A04', fontWeight: 'bold' }}>01</Text>
+          <Text style={{ fontSize: 17, color: '#1E293B', lineHeight: 1.6 }}>可信诊疗闭环：知识来源引用作为输出强制字段</Text>
+        </Box>
+        <Box style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
+          <Text style={{ fontSize: 17, color: '#CA8A04', fontWeight: 'bold' }}>02</Text>
+          <Text style={{ fontSize: 17, color: '#1E293B', lineHeight: 1.6 }}>三层安全可验证化：攻击→防护→证据闭环演示</Text>
+        </Box>
+        <Box style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
+          <Text style={{ fontSize: 17, color: '#CA8A04', fontWeight: 'bold' }}>03</Text>
+          <Text style={{ fontSize: 17, color: '#1E293B', lineHeight: 1.6 }}>轻量可部署：视觉模型与向量库可边缘运行</Text>
+        </Box>
+      </Box>
+      <Box style={{ flex: 1, flexDirection: 'column', justifyContent: 'center', gap: 14, background: '#F0FDF4', borderRadius: 12, padding: 24, border: '1px solid #D1FAE5' }}>
+        <Text style={{ fontSize: 22, fontWeight: 'bold', color: '#15803D', marginBottom: 4 }}>交付物清单</Text>
+        <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.7 }}>· 可运行系统（前端 + 后端）</Text>
+        <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.7 }}>· 训练 / 测试记录与评测报告</Text>
+        <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.7 }}>· 安全测试报告（含审计证据）</Text>
+        <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.7 }}>· 演示视频（≤10 分钟）+ 本 PPT</Text>
+        <Text style={{ fontSize: 16, color: '#475569', lineHeight: 1.7 }}>· 作品说明书（附件2 / 附件3）</Text>
+      </Box>
+    </Box>
+    <Box style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 14 }}>
+      <Text style={{ fontSize: 14, color: '#64748B' }}>稻安智医 · BRICS2026-ST-143</Text>
+      <Text style={{ fontSize: 14, color: '#64748B' }}>17 / 18</Text>
+    </Box>
+  </Box>
+</Slide>

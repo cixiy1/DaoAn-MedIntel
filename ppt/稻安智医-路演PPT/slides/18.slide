@@ -1,0 +1,15 @@
+<Slide style={{ padding: '60px', background: '#15803D', fontFamily: '"Microsoft YaHei", Arial, sans-serif' }}>
+  <Box style={{ height: '100%', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+    <Text style={{ fontSize: 52, fontWeight: 'bold', color: '#FFFFFF', textAlign: 'center' }}>让 AI 守住每一株稻子的健康</Text>
+    <Box style={{ width: 80, height: 5, background: '#CA8A04', borderRadius: 3, marginVertical: 28 }} />
+    <Text style={{ fontSize: 22, color: '#DCFCE7', textAlign: 'center' }}>稻安智医 · 多模态 AI 水稻病虫害智能诊疗与安全防护系统</Text>
+    <Box style={{ marginTop: 40, flexDirection: 'row', gap: 28, alignItems: 'center' }}>
+      <Text style={{ fontSize: 16, color: '#BBF7D0' }}>本科组 · 西南赛区</Text>
+      <Box style={{ width: 1, height: 18, background: '#BBF7D0' }} />
+      <Text style={{ fontSize: 16, color: '#BBF7D0' }}>参赛编号：〔待报名后填写〕</Text>
+      <Box style={{ width: 1, height: 18, background: '#BBF7D0' }} />
+      <Text style={{ fontSize: 16, color: '#BBF7D0' }}>BRICS2026-ST-143</Text>
+    </Box>
+    <Text style={{ fontSize: 18, color: '#FFFFFF', marginTop: 36, fontWeight: 'bold' }}>Q & A　欢迎指正</Text>
+  </Box>
+</Slide>
