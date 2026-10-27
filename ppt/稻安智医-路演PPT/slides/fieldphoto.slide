@@ -1,0 +1,21 @@
+<Slide style={{ padding: '50px', background: '#FFFFFF', fontFamily: '"Microsoft YaHei", Arial, sans-serif' }}>
+  <Text style={{ fontSize: 30, fontWeight: 'bold', color: '#15803D' }}>实地场景：田间采集与辅助诊断</Text>
+  <Text style={{ fontSize: 15, color: '#475569', marginTop: 6 }}>系统在真实稻田环境下面向基层农技人员与种植户的辅助诊疗与数据采集场景</Text>
+
+  <Box style={{ flexDirection: 'row', marginTop: 20, gap: 30, alignItems: 'center' }}>
+    <Image src="assets/field_test.jpg" style={{ width: 580, height: 388, objectFit: 'cover', borderRadius: 12, border: '1px solid #E2E8F0' }} />
+    <Box style={{ flex: 1 }}>
+      <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#15803D' }}>场景说明</Text>
+      <Box style={{ marginTop: 10 }}>
+        <Text style={{ fontSize: 15, color: '#334155', lineHeight: 1.9 }}>· 面向基层农技人员与种植户的田间辅助诊疗</Text>
+        <Text style={{ fontSize: 15, color: '#334155', lineHeight: 1.9 }}>· 手持终端采集水稻叶片图像，即时回传系统</Text>
+        <Text style={{ fontSize: 15, color: '#334155', lineHeight: 1.9 }}>· 系统返回病害类别、处置建议与风险提示</Text>
+        <Text style={{ fontSize: 15, color: '#334155', lineHeight: 1.9 }}>· 采集数据同步进入标注与训练流程</Text>
+      </Box>
+      <Box style={{ marginTop: 16, padding: '12px 16px', background: '#F0FDF4', borderRadius: 8, borderLeft: '4px solid #15803D' }}>
+        <Text style={{ fontSize: 14, color: '#065F46', lineHeight: 1.7 }}>真实场景驱动：系统以"可落地、可操作"为目标，不替代农技人员现场鉴定。</Text>
+      </Box>
+    </Box>
+  </Box>
+
+</Slide>
