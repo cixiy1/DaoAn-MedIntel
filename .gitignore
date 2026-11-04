@@ -11,6 +11,10 @@ venv/
 .env
 .env.local
 
+# 前端构建产物
+dist/
+*.local
+
 # 依赖（后续 src 实现时按需补充）
 node_modules/
 

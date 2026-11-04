@@ -1,0 +1,55 @@
+:root {
+  /* 主题色：稻禾绿，与方案架构图保持一致 */
+  --el-color-primary: #15803d;
+  --el-color-primary-light-3: #3aa864;
+  --el-color-primary-light-5: #79c79b;
+  --el-color-primary-light-7: #b8e3cb;
+  --el-color-primary-light-8: #d4efdf;
+  --el-color-primary-light-9: #ecf7f1;
+  --el-color-primary-dark-2: #116932;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #app { height: 100%; margin: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+  background: #f5f7fa;
+  color: #1f2937;
+}
+
+.app { min-height: 100vh; }
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  border-bottom: 1px solid #ebeef5;
+  height: 64px;
+  padding: 0 24px;
+}
+
+.brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+.logo { font-size: 30px; line-height: 1; }
+.title { font-weight: 700; font-size: 18px; color: #15803d; }
+.sub { font-size: 12px; color: #909399; }
+.nav { border-bottom: none; }
+
+.app-main { background: #f5f7fa; padding: 20px 24px; }
+.app-footer {
+  text-align: center;
+  color: #909399;
+  font-size: 12px;
+  background: #fff;
+  border-top: 1px solid #ebeef5;
+  height: 48px;
+  line-height: 48px;
+}
+
+.panel { margin-bottom: 16px; }
+
+/* 通用卡片间距 */
+.el-card { border-radius: 10px; }
+.el-card__header { font-weight: 600; }

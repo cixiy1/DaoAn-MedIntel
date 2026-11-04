@@ -128,6 +128,35 @@ DaoAn MedIntel/
 
 ---
 
+## 前端原型（src/）
+
+基于 **Vue 3 + Element Plus + Vue Router + Vite** 实现，对应文档中的「用户交互」与五大功能模块。当前为可运行原型：所有后端接口以 `src/mock` 数据兜底，无后端时也能完整演示界面与交互。
+
+**目录结构**
+
+- `src/views/`：`Home`(工作台) / `Diagnosis`(智能诊断) / `History`(诊断历史) / `Security`(安全中心) / `About`(项目介绍)
+- `src/components/`：`ImageUploader` / `DiagnosisResult` / `ChatPanel`
+- `src/api/`：`request`(axios 实例) + `diagnosis` / `chat` / `history` / `security`，每个文件含 `TODO(后端对接)` 标注的真实接口契约
+- `src/mock/`：演示用假数据
+
+**运行**
+
+```bash
+pnpm install
+pnpm dev        # 默认 http://localhost:5173
+pnpm build      # 产物输出到 dist/
+```
+
+**对接后端（FastAPI）**
+
+1. 实现 `src/api/*.js` 中标注的接口：`/api/diagnosis`、`/api/chat`、`/api/history`、`/api/security/overview`。
+2. 开发态已配置 Vite 代理（`/api` → `http://localhost:8000`），用 `.env` 的 `VITE_API_BASE` 可改为后端地址。
+3. 取消各 api 文件中 mock 返回值上方的注释、删除 mock 兜底，即切换为真实请求。
+
+> 后端、模型与数据（视觉分类 / LLM+RAG / SQLite）待实现，详见《安全架构专项设计说明书》与各技术文档。
+
+---
+
 ## 十、免责声明
 
 - 本系统是辅助决策工具，不替代农技人员现场鉴定；用药建议请结合当地农技部门指导。
