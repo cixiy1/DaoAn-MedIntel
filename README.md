@@ -95,11 +95,17 @@ DaoAn MedIntel/
 │   └── 技术报告-稻安智医.docx              # 独立补充技术报告
 ├── ppt/
 │   └── 稻安智医-路演PPT/
-│       ├── 稻安智医-路演PPT.pptx          # 路演演示文稿（18 页）
+│       ├── 稻安智医-路演PPT.pptx          # 路演演示文稿(21 页)
 │       └── slides/                        # 逐页 DSL 源文件
-└── src/                            # 程序源码（待实现）
-    ├── frontend/                  # Vue 3 + Element Plus
-    └── backend/                   # FastAPI + 视觉/LLM/RAG
+└── src/                            # 前端源码（Vue 3 + Element Plus，可运行原型）
+    ├── views/                     # 页面：Home / Diagnosis / History / Security / About
+    ├── components/                # ImageUploader / DiagnosisResult / ChatPanel
+    ├── api/                       # request(axios) + diagnosis/chat/history/security（含 TODO 后端契约）
+    ├── mock/                      # 演示用假数据
+    ├── router/                    # 前端路由
+    ├── styles/                    # 全局样式
+    ├── App.vue / main.js          # 应用入口
+    └── .gitkeep
 ```
 
 > `src/` 当前为规划占位，源码实现后再回填本说明书中的运行与测试指标。
@@ -108,7 +114,7 @@ DaoAn MedIntel/
 
 ## 八、部署规划
 
-- **前端**：`npm install && npm run dev`（Vue 3 + Element Plus）。
+- **前端**：`pnpm install && pnpm dev`（Vue 3 + Element Plus）。
 - **后端**：`pip install -r requirements.txt && uvicorn app:app`（FastAPI）。
 - **模型与数据**：视觉分类权重、FAISS 向量库（本地病虫害知识）需随源码一并准备；LLM 支持云端 API 或本地部署两套方案。
 - **离线演示**：演示环境优先使用本地知识库，避免联网依赖；准备好非水稻图拒识、提示词注入拦截、越权访问拒绝三个安全演示样例及其审计日志。
@@ -122,7 +128,7 @@ DaoAn MedIntel/
 | `docs/附件3-项目作品说明文档.docx` | 官方作品说明书（7 章 + 附录） |
 | `docs/附件2-安全架构专项设计说明书.docx` | 官方安全专项说明书（7 章 + 附录） |
 | `docs/技术报告-稻安智医.docx` | 独立补充技术报告 |
-| `ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx` | 路演 PPT（18 页） |
+| `ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx` | 路演 PPT(21 页) |
 | `README.md` | 本说明书 |
 | `src/`（待实现） | 可运行系统：前端 + 后端 + 模型与数据 |
 
@@ -154,6 +160,30 @@ pnpm build      # 产物输出到 dist/
 3. 取消各 api 文件中 mock 返回值上方的注释、删除 mock 兜底，即切换为真实请求。
 
 > 后端、模型与数据（视觉分类 / LLM+RAG / SQLite）待实现，详见《安全架构专项设计说明书》与各技术文档。
+
+**界面预览（效果图）**
+
+> 以下为前端原型在 mock 数据下的实拍界面；无后端时即可完整演示交互。本地运行后访问 `/#/diagnosis?demo=1` 可自动填充示例图并触发一次模拟诊断，便于答辩演示与截图。
+
+**工作台（Home）** —— 六步智能诊疗链路总览与快捷入口
+
+![工作台 Home](screenshots/home.png)
+
+**智能诊断（Diagnosis）** —— 上传/预处理校验 → 诊断结果（类别 + 置信度仪表 + 解释 + 知识来源 + 风险提示）→ 农业问答 RAG
+
+![智能诊断 Diagnosis](screenshots/diagnosis.png)
+
+**诊断历史（History）** —— 按账户隔离的历史记录
+
+![诊断历史 History](screenshots/history.png)
+
+**安全中心（Security）** —— 数据/模型/应用三层「攻击→防护→响应→审计」闭环 + 审计日志
+
+![安全中心 Security](screenshots/security.png)
+
+**项目介绍（About）** —— 模块、创新点、技术栈与评分映射
+
+![项目介绍 About](screenshots/about.png)
 
 ---
 

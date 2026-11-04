@@ -48,7 +48,8 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import ImageUploader from '../components/ImageUploader.vue'
 import DiagnosisResult from '../components/DiagnosisResult.vue'
 import ChatPanel from '../components/ChatPanel.vue'
@@ -58,6 +59,7 @@ const file = ref(null)
 const previewUrl = ref('')
 const loading = ref(false)
 const lastResult = ref(null)
+const route = useRoute()
 
 const ok = (v) => (v ? '通过' : '未通过')
 
@@ -70,4 +72,12 @@ async function runDiagnosis() {
     loading.value = false
   }
 }
+
+// 演示开关：访问 /#/diagnosis?demo=1 自动填充示例图并触发一次 mock 诊断（仅用于答辩/截图，不影响正常交互）
+onMounted(() => {
+  if (route.query.demo === '1') {
+    file.value = { name: 'demo-leaf.jpg', type: 'image/jpeg' }
+    runDiagnosis()
+  }
+})
 </script>
