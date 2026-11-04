@@ -106,7 +106,7 @@ DaoAn MedIntel/
 └── dist/                          # 前端构建产物（pnpm build 生成，树莓派只需它）
 ```
 
-> 前端已实现为可运行原型（mock 兜底）；后端为可运行骨架，视觉分类 / LLM+RAG 当前以 mock 返回，便于在树莓派上无重模型端到端演示。接真实模型时改 `backend/app.py` 中的 `TODO(模型对接)`，前端无需改动。运行与测试指标待源码与独立测试集验证后回填。
+> 前端已实现为可运行原型，**默认走真实后端**（mock 由 `VITE_USE_MOCK=true` 可选启用）；后端为可运行骨架，视觉分类 / LLM+RAG 当前以 mock 返回，便于在树莓派上无重模型端到端演示。接真实模型时改 `backend/app.py` 中的 `TODO(模型对接)`，前端零改动。运行与测试指标待源码与独立测试集验证后回填。
 
 ---
 
@@ -128,15 +128,15 @@ DaoAn MedIntel/
 | `docs/技术报告-稻安智医.docx` | 独立补充技术报告 |
 | `ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx` | 路演 PPT(21 页) |
 | `README.md` | 本说明书 |
-| `src/`（前端原型） | Vue 3 + Element Plus 可运行前端（mock 兜底） |
-| `backend/`（后端骨架） | FastAPI 后端，托管前端 + 提供 /api（mock） |
+| `src/`（前端原型） | Vue 3 + Element Plus 可运行前端，默认调真实后端 /api（mock 可选） |
+| `backend/`（后端骨架） | FastAPI 后端，托管前端 dist/ + 提供 /api（当前 mock 返回） |
 | `scripts/start.sh` / `deploy/*.service` | 树莓派启动与开机自启 |
 
 ---
 
 ## 前端原型（src/）
 
-基于 **Vue 3 + Element Plus + Vue Router + Vite** 实现，对应文档中的「用户交互」与五大功能模块。当前为可运行原型：所有后端接口以 `src/mock` 数据兜底，无后端时也能完整演示界面与交互。
+基于 **Vue 3 + Element Plus + Vue Router + Vite** 实现，对应文档中的「用户交互」与五大功能模块。**默认走真实后端**（`/api/*` 由 FastAPI 响应）；仅在 `.env` 设 `VITE_USE_MOCK=true` 时才用 `src/mock` 兜底，便于不起后端时单独演示界面。
 
 **目录结构**
 
@@ -155,15 +155,15 @@ pnpm build      # 产物输出到 dist/
 
 **对接后端（FastAPI）**
 
-1. 实现 `src/api/*.js` 中标注的接口：`/api/diagnosis`、`/api/chat`、`/api/history`、`/api/security/overview`。
-2. 开发态已配置 Vite 代理（`/api` → `http://localhost:8000`），用 `.env` 的 `VITE_API_BASE` 可改为后端地址。
-3. 取消各 api 文件中 mock 返回值上方的注释、删除 mock 兜底，即切换为真实请求。
+1. `pnpm build` 后由后端托管 `dist/`（见「树莓派部署」章节），前端默认即以真实 HTTP 调用 `src/api/*.js` 标注的接口：`/api/diagnosis`、`/api/chat`、`/api/history`、`/api/security/overview`。
+2. 开发态已配置 Vite 代理（`/api` → `http://localhost:8000`）；后端独立部署时用 `.env` 的 `VITE_API_BASE` 改为后端地址。
+3. 是否需要 mock 由环境变量决定：`VITE_USE_MOCK=true` 走前端内置假数据，未设置（默认）走真实后端。切换无需改代码。
 
-> 后端、模型与数据（视觉分类 / LLM+RAG / SQLite）待实现，详见《安全架构专项设计说明书》与各技术文档。
+> 后端、模型与数据（视觉分类 / LLM+RAG / SQLite）待实现，详见《安全架构专项设计说明书》与各技术文档。后端当前以 mock 返回，但前端到后端的 HTTP 链路是真实的。
 
 **界面预览（效果图）**
 
-> 以下为前端原型在 mock 数据下的实拍界面；无后端时即可完整演示交互。本地运行后访问 `/#/diagnosis?demo=1` 可自动填充示例图并触发一次模拟诊断，便于答辩演示与截图。
+> 以下为前端经真实后端（`FastAPI`）提供的实拍界面；访问 `/#/diagnosis?demo=1` 会自动加载示例图并向 `/api/diagnosis` 发起一次真实请求，便于答辩演示与截图。
 
 **工作台（Home）** —— 六步智能诊疗链路总览与快捷入口
 

@@ -73,11 +73,18 @@ async function runDiagnosis() {
   }
 }
 
-// 演示开关：访问 /#/diagnosis?demo=1 自动填充示例图并触发一次 mock 诊断（仅用于答辩/截图，不影响正常交互）
-onMounted(() => {
+// 演示开关：访问 /#/diagnosis?demo=1 自动加载示例图并触发一次真实诊断（仅用于答辩/截图，不影响正常交互）
+onMounted(async () => {
   if (route.query.demo === '1') {
-    file.value = { name: 'demo-leaf.jpg', type: 'image/jpeg' }
-    runDiagnosis()
+    try {
+      const blob = await fetch('/demo/demo-leaf.jpg').then((r) => r.blob())
+      const f = new File([blob], 'demo-leaf.jpg', { type: 'image/jpeg' })
+      file.value = f
+      previewUrl.value = URL.createObjectURL(blob)
+      await runDiagnosis()
+    } catch (e) {
+      console.warn('demo 示例图加载失败，请确认 public/demo/demo-leaf.jpg 存在', e)
+    }
   }
 })
 </script>
