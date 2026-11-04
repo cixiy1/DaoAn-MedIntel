@@ -1,0 +1,13 @@
+# 稻安智医后端依赖（arm64：Apple Silicon macOS 与树莓派 aarch64 通用）
+# 安装：pip install -r backend/requirements.txt
+
+# 核心 Web 框架与 ASGI 服务器
+fastapi>=0.110,<1.0
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9      # 支持 UploadFile（图像诊断文件上传）
+
+# ---- 真实模型阶段按需启用（注意 Pi ARM 平台的体量与性能）----
+# onnxruntime>=1.17          # 本地轻量视觉推理（替代 torch，体积小、启动快）
+# numpy>=1.26
+# pillow>=10.0               # 图像预处理
+# requests>=2.31             # 调用云端 LLM（Qwen / DeepSeek），Pi 不建议本地托管大模型

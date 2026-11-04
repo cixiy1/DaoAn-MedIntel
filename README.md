@@ -89,34 +89,32 @@
 ```
 DaoAn MedIntel/
 ├── README.md                      # 本说明书
-├── docs/
-│   ├── 附件2-安全架构专项设计说明书.docx   # 官方模板（安全专项）
-│   ├── 附件3-项目作品说明文档.docx         # 官方模板（作品说明）
-│   └── 技术报告-稻安智医.docx              # 独立补充技术报告
-├── ppt/
-│   └── 稻安智医-路演PPT/
-│       ├── 稻安智医-路演PPT.pptx          # 路演演示文稿(21 页)
-│       └── slides/                        # 逐页 DSL 源文件
-└── src/                            # 前端源码（Vue 3 + Element Plus，可运行原型）
-    ├── views/                     # 页面：Home / Diagnosis / History / Security / About
-    ├── components/                # ImageUploader / DiagnosisResult / ChatPanel
-    ├── api/                       # request(axios) + diagnosis/chat/history/security（含 TODO 后端契约）
-    ├── mock/                      # 演示用假数据
-    ├── router/                    # 前端路由
-    ├── styles/                    # 全局样式
-    ├── App.vue / main.js          # 应用入口
-    └── .gitkeep
+├── docs/                          # 官方模板文档 + 技术报告（含补图）
+├── ppt/                           # 路演 PPT（21 页）与逐页 DSL 源文件
+├── src/                           # 前端源码（Vue 3 + Element Plus，可运行原型）
+│   ├── views/                     # 页面：Home / Diagnosis / History / Security / About
+│   ├── components/                # ImageUploader / DiagnosisResult / ChatPanel
+│   ├── api/                       # request(axios) + diagnosis/chat/history/security（含 TODO 后端契约）
+│   ├── mock/                      # 演示用假数据
+│   ├── router/ styles/ main.js App.vue
+├── backend/                       # Python 后端（FastAPI）：托管前端 + 提供 /api
+│   ├── app.py                     # 入口：静态托管(dist/) + SPA fallback + 接口（当前 mock）
+│   ├── config.py                  # dist 路径 / host / port
+│   └── requirements.txt           # fastapi / uvicorn / python-multipart
+├── scripts/start.sh               # 建 venv、装依赖、拉起后端（即拉起前端）
+├── deploy/daoan-medintel.service  # systemd 开机自启单元
+└── dist/                          # 前端构建产物（pnpm build 生成，树莓派只需它）
 ```
 
-> `src/` 当前为规划占位，源码实现后再回填本说明书中的运行与测试指标。
+> 前端已实现为可运行原型（mock 兜底）；后端为可运行骨架，视觉分类 / LLM+RAG 当前以 mock 返回，便于在树莓派上无重模型端到端演示。接真实模型时改 `backend/app.py` 中的 `TODO(模型对接)`，前端无需改动。运行与测试指标待源码与独立测试集验证后回填。
 
 ---
 
 ## 八、部署规划
 
-- **前端**：`pnpm install && pnpm dev`（Vue 3 + Element Plus）。
-- **后端**：`pip install -r requirements.txt && uvicorn app:app`（FastAPI）。
-- **模型与数据**：视觉分类权重、FAISS 向量库（本地病虫害知识）需随源码一并准备；LLM 支持云端 API 或本地部署两套方案。
+- **前端**：开发机 `pnpm install && pnpm dev` 调试；生产用 `pnpm build` 产出 `dist/` 静态文件，由后端托管，树莓派无需 Node。
+- **后端**：`pip install -r backend/requirements.txt && uvicorn backend.app:app`（FastAPI，Python 3.11+）。
+- **模型与数据**：视觉分类权重（建议 ONNX/TFLite）、FAISS 向量库（本地病虫害知识）随源码准备；LLM 走云端 API（Qwen/DeepSeek），不在树莓派本地托管大模型。
 - **离线演示**：演示环境优先使用本地知识库，避免联网依赖；准备好非水稻图拒识、提示词注入拦截、越权访问拒绝三个安全演示样例及其审计日志。
 
 ---
@@ -130,7 +128,9 @@ DaoAn MedIntel/
 | `docs/技术报告-稻安智医.docx` | 独立补充技术报告 |
 | `ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx` | 路演 PPT(21 页) |
 | `README.md` | 本说明书 |
-| `src/`（待实现） | 可运行系统：前端 + 后端 + 模型与数据 |
+| `src/`（前端原型） | Vue 3 + Element Plus 可运行前端（mock 兜底） |
+| `backend/`（后端骨架） | FastAPI 后端，托管前端 + 提供 /api（mock） |
+| `scripts/start.sh` / `deploy/*.service` | 树莓派启动与开机自启 |
 
 ---
 
@@ -184,6 +184,44 @@ pnpm build      # 产物输出到 dist/
 **项目介绍（About）** —— 模块、创新点、技术栈与评分映射
 
 ![项目介绍 About](screenshots/about.png)
+
+---
+
+## 树莓派部署（ARM64 Linux）
+
+本机（Apple Silicon macOS，arm64）与树莓派 4/5（aarch64）**架构一致**，后端依赖可直接复用；前端在开发机构建后只部署 `dist/` 静态产物，**树莓派无需安装 Node**。
+
+**运行架构**：启动 Python 后端（`uvicorn` 跑 FastAPI）即同时托管前端 `dist/` 与 `/api/*`。访问 `http://<树莓派IP>:8000/` 就看到界面，不需要额外的 Nginx 或 Node 服务——"启动后端即拉起前端"。
+
+**部署步骤**
+
+1. 开发机构建前端：`pnpm install && pnpm build`（生成 `dist/`）。
+2. 把仓库拷到树莓派（或 `git clone`），确保 `dist/` 已就位。
+3. 安装后端依赖（建议先建虚拟环境）：
+   ```bash
+   python3 -m venv .venv && source .venv/bin/activate
+   pip install -r backend/requirements.txt
+   ```
+4. 启动：`scripts/start.sh`（自动建 venv、装依赖、拉起后端）。
+5. 浏览器访问 `http://<树莓派IP>:8000/`。
+
+**开机自启（systemd）**
+
+```bash
+sudo cp deploy/daoan-medintel.service /etc/systemd/system/
+# 按需修改 service 文件里的 User 与 WorkingDirectory 为实际路径
+sudo systemctl daemon-reload
+sudo systemctl enable --now daoan-medintel
+```
+
+重启后自动拉起；查看日志：`journalctl -u daoan-medintel -f`。
+
+**注意事项**
+
+- 当前视觉分类 / LLM+RAG 均为 mock，目的是让整套系统在树莓派上无需重模型即可端到端演示。接真实模型时改 `backend/app.py` 里标注的 `TODO(模型对接)`，接口路径与返回结构不变，前端零改动。
+- 真实模型建议：视觉推理用 **ONNX Runtime / TFLite**（体积小、启动快），LLM 走**云端 API（Qwen / DeepSeek）**；不要在树莓派本地托管大模型。
+- 端口默认 `8000`；本机若该端口被占用，用 `PORT=8011 ./scripts/start.sh` 覆盖。
+- Pi OS（Bookworm）自带 Python 3.11，`backend/requirements.txt` 已按此锁定范围。
 
 ---
 

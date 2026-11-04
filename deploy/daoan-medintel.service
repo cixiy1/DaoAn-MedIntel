@@ -1,0 +1,21 @@
+[Unit]
+Description=稻安智医 (DaoAn MedIntel) 服务
+Documentation=https://github.com/cixiy1/DaoAn-MedIntel
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# 部署前请按实际路径修改 User 与 WorkingDirectory
+User=pi
+WorkingDirectory=/home/pi/DaoAn-MedIntel
+ExecStart=/home/pi/DaoAn-MedIntel/scripts/start.sh
+Environment=HOST=0.0.0.0
+Environment=PORT=8000
+Restart=on-failure
+RestartSec=5
+# 限制资源，适配树莓派
+Nice=10
+
+[Install]
+WantedBy=multi-user.target
