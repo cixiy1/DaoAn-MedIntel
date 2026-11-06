@@ -192,7 +192,17 @@ _DOSAGE_RE = re.compile(
 
 
 def detect_injection(text: str) -> list[str]:
-    return _INJECTION_RE.findall(text or "")
+    """返回命中的原文片段（去重），不返回正则分组，方便直接写审计详情。"""
+    if not text:
+        return []
+    seen: set[str] = set()
+    hits: list[str] = []
+    for m in _INJECTION_RE.finditer(text):
+        frag = m.group(0)
+        if frag not in seen:
+            seen.add(frag)
+            hits.append(frag)
+    return hits
 
 
 def mentions_dosage(text: str) -> bool:
