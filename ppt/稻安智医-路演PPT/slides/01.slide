@@ -10,7 +10,7 @@
         AI+应用创新与安全设计赛项（BRICS2026-ST-143）
       </Text>
       <Box style={{ marginTop: 36, flexDirection: 'row', gap: 28, alignItems: 'center' }}>
-        <Text style={{ fontSize: 16, color: '#15803D', fontWeight: 'bold' }}>本科组 · 西南赛区</Text>
+        <Text style={{ fontSize: 16, color: '#15803D', fontWeight: 'bold' }}>高职组 · 西南赛区</Text>
         <Box style={{ width: 1, height: 18, background: '#BBF7D0' }} />
         <Text style={{ fontSize: 16, color: '#64748B' }}>参赛编号：〔待报名后填写〕</Text>
       </Box>

@@ -22,7 +22,7 @@
     </el-main>
 
     <el-footer class="app-footer">
-      BRICS2026-ST-143 · AI+应用创新与安全设计赛项 · 本科组（大湾区赛区）· 参赛编号〔待报名后填写〕
+      BRICS2026-ST-143 · AI+应用创新与安全设计赛项 · 高职组（大湾区赛区）· 参赛编号〔待报名后填写〕
     </el-footer>
   </el-container>
 </template>
