@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=稻安智医
+Name[zh_CN]=稻安智医
+GenericName=Rice Disease Diagnosis
+Comment=水稻病害智能诊断与农业问答系统
+Exec=/home/xwj/DaoAn-MedIntel/scripts/launch.sh
+Icon=/home/xwj/DaoAn-MedIntel/deploy/daoan-medintel.png
+Terminal=false
+StartupNotify=true
+StartupWMClass=DaoAn-MedIntel
+Categories=Utility;Science;
+Keywords=rice;disease;diagnosis;水稻;病害;诊断;

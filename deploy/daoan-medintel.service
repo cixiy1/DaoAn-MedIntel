@@ -10,10 +10,19 @@ Type=simple
 User=pi
 WorkingDirectory=/home/pi/DaoAn-MedIntel
 ExecStart=/home/pi/DaoAn-MedIntel/scripts/start.sh
+# 云端模型 Key 等敏感配置放这里，不进仓库；前缀 - 表示文件不存在也不报错
+EnvironmentFile=-/etc/daoan-medintel.env
 Environment=HOST=0.0.0.0
 Environment=PORT=8000
+# systemd 下没有 DISPLAY，start.sh 会自动加 --no-window；这里再显式声明一次
+Environment=HEADLESS=1
+Environment=PYTHONUNBUFFERED=1
+# CSI 摄像头设备在 video 组，不补组拍照会报权限错误
+SupplementaryGroups=video
 Restart=on-failure
 RestartSec=5
+# 优雅退出（--no-window 走完整回收流程），留足余量
+TimeoutStopSec=20
 # 限制资源，适配树莓派
 Nice=10
 
