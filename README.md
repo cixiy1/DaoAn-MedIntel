@@ -89,31 +89,41 @@
 ```
 DaoAn MedIntel/
 ├── README.md                      # 本说明书
+├── main.py                        # 程序入口：装配后端 → 起服务 → 开窗口
 ├── docs/                          # 官方模板文档 + 技术报告（含补图）
 ├── ppt/                           # 路演 PPT（21 页）与逐页 DSL 源文件
 ├── src/                           # 前端源码（Vue 3 + Element Plus，可运行原型）
 │   ├── views/                     # 页面：Home / Diagnosis / History / Security / About
-│   ├── components/                # ImageUploader / DiagnosisResult / ChatPanel
-│   ├── api/                       # request(axios) + diagnosis/chat/history/security（含 TODO 后端契约）
+│   ├── components/                # ImageUploader / CameraCapture / DiagnosisResult / ChatPanel
+│   ├── api/                       # request(axios) + diagnosis/chat/history/security/camera（接口契约）
 │   ├── mock/                      # 演示用假数据
 │   ├── router/ styles/ main.js App.vue
 ├── backend/                       # Python 后端（FastAPI）：托管前端 + 提供 /api
-│   ├── app.py                     # 入口：静态托管(dist/) + SPA fallback + 接口（当前 mock）
-│   ├── config.py                  # dist 路径 / host / port
-│   └── requirements.txt           # fastapi / uvicorn / python-multipart
-├── scripts/start.sh               # 建 venv、装依赖、拉起后端（即拉起前端）
+│   ├── container.py               # 依赖容器：决定视觉/摄像头/知识/数据/安全各用哪个实现
+│   ├── build.py                   # 组装 FastAPI 应用（路由 + CORS + 静态托管）
+│   ├── api.py                     # 接口编排：诊断 / 摄像头 / 问答 / 历史 / 安全中心
+│   ├── config.py                  # 配置（环境变量可覆盖）
+│   ├── app.py                     # 兼容入口（uvicorn backend.app:app）
+│   ├── services/                  # 五个后端模块
+│   │   ├── vision.py              # 视觉分类（mock / ONNX）
+│   │   ├── camera.py              # 图像采集：picamera2 / rpicam 命令行 / 演示图（无硬件自动降级）
+│   │   ├── knowledge.py           # 知识检索与答案组织（后续换 FAISS + LLM）
+│   │   ├── store.py               # SQLite：诊断记录 / 用户 / 审计日志
+│   │   └── guard.py               # 安全：上传校验 / EXIF 剥离 / 注入检测 / 拒识
+│   └── requirements.txt           # fastapi / uvicorn / pywebview / onnxruntime / numpy / pillow
+├── scripts/start.sh               # 建 venv、装依赖、跑 main.py --no-window
 ├── deploy/daoan-medintel.service  # systemd 开机自启单元
 └── dist/                          # 前端构建产物（pnpm build 生成，树莓派只需它）
 ```
 
-> 前端已实现为可运行原型，**默认走真实后端**（mock 由 `VITE_USE_MOCK=true` 可选启用）；后端为可运行骨架，视觉分类 / LLM+RAG 当前以 mock 返回，便于在树莓派上无重模型端到端演示。接真实模型时改 `backend/app.py` 中的 `TODO(模型对接)`，前端零改动。运行与测试指标待源码与独立测试集验证后回填。
+> 前端已实现为可运行原型，**默认走真实后端**（mock 由 `VITE_USE_MOCK=true` 可选启用）。后端四个模块已装配到位：视觉分类当前为 mock（有 ONNX 权重则自动切换），知识问答为本地词面检索，数据层是真实 SQLite，安全层（上传校验 / EXIF 剥离 / 注入检测 / 低置信拒识）都已实跑。准确率类指标待独立测试集验证后回填。
 
 ---
 
 ## 八、部署规划
 
 - **前端**：开发机 `pnpm install && pnpm dev` 调试；生产用 `pnpm build` 产出 `dist/` 静态文件，由后端托管，树莓派无需 Node。
-- **后端**：`pip install -r backend/requirements.txt && uvicorn backend.app:app`（FastAPI，Python 3.11+）。
+- **后端**：`pip install -r backend/requirements.txt && python main.py`（FastAPI，Python 3.11+；`--no-window` 用于无界面环境）。
 - **模型与数据**：视觉分类权重（建议 ONNX/TFLite）、FAISS 向量库（本地病虫害知识）随源码准备；LLM 走云端 API（Qwen/DeepSeek），不在树莓派本地托管大模型。
 - **离线演示**：演示环境优先使用本地知识库，避免联网依赖；准备好非水稻图拒识、提示词注入拦截、越权访问拒绝三个安全演示样例及其审计日志。
 
@@ -153,13 +163,54 @@ pnpm dev        # 默认 http://localhost:5173
 pnpm build      # 产物输出到 dist/
 ```
 
+**程序入口（main.py）**
+
+一条命令拉起整套系统：装配后端模块 → 起 HTTP 服务 → 开窗口。
+
+```bash
+python main.py                 # 生产：托管 dist/ + 原生窗口（窗口不可用则退浏览器）
+python main.py --dev           # 开发：自动起 vite 进程（热更新），窗口指向 5173
+python main.py --no-window     # 无界面：systemd / 只提供后端服务
+python main.py --kiosk         # 全屏窗口（现场演示、触摸屏）
+python main.py --port 8011     # 换端口（8000 被占用时）
+python main.py --doctor        # 环境自检：Python/位数/依赖/窗口/摄像头/目录/端口
+python main.py --check         # 只装配并打印各模块实现，不起服务
+python main.py --shot a.jpg    # 用 CSI 摄像头拍一张存盘后退出（验证硬件，--camera-index 选左右）
+```
+
+窗口关闭或 Ctrl+C 时，前端子进程与后端服务按序回收。窗口由 `pywebview` 提供（已在 `backend/requirements.txt` 里）；Linux 上需要 `python3-gi` + WebKit2，缺任何一项都不会崩——`detect_webview()` 会给出具体原因并退回系统浏览器。
+
+> 带原生窗口时，主线程交给系统事件循环，进程收到 SIGTERM 会直接终止（不做优雅回收）；无界面模式（`--no-window`）下 SIGTERM 走正常退出流程，systemd 场景用这个。
+
 **对接后端（FastAPI）**
 
-1. `pnpm build` 后由后端托管 `dist/`（见「树莓派部署」章节），前端默认即以真实 HTTP 调用 `src/api/*.js` 标注的接口：`/api/diagnosis`、`/api/chat`、`/api/history`、`/api/security/overview`。
+1. `pnpm build` 后由后端托管 `dist/`（见「树莓派部署」章节），前端默认即以真实 HTTP 调用 `src/api/*.js` 标注的接口：`/api/diagnosis`、`/api/camera/*`、`/api/chat`、`/api/history`、`/api/security/overview`。
 2. 开发态已配置 Vite 代理（`/api` → `http://localhost:8000`）；后端独立部署时用 `.env` 的 `VITE_API_BASE` 改为后端地址。
 3. 是否需要 mock 由环境变量决定：`VITE_USE_MOCK=true` 走前端内置假数据，未设置（默认）走真实后端。切换无需改代码。
 
-> 后端、模型与数据（视觉分类 / LLM+RAG / SQLite）待实现，详见《安全架构专项设计说明书》与各技术文档。后端当前以 mock 返回，但前端到后端的 HTTP 链路是真实的。
+> 视觉分类当前为 mock（放 ONNX 权重到 `backend/models/rice_cls.onnx` 即自动切换）；问答走本地知识库词面检索；诊断记录与审计日志已落 SQLite（`data/daoan.db`）。详见 TODO.md。
+
+**摄像头采集（MIPI CSI-2 双目）**
+
+树莓派加装双目工业摄像头模组后，诊断页多一个「摄像头拍照」标签：选左/右相机 → 拍照 → 自动走识别。拍照得到的图与上传照片走**同一条**链路（四重校验、EXIF 剥离、拒识阈值、审计落库），只是图像来源不同。
+
+后端实现按优先级自动探测，三层都不满足时降级为演示图（界面明确提示"未检测到摄像头"，不伪装成真机）：
+
+| 路径 | 依赖 | 双摄方式 |
+|---|---|---|
+| picamera2 | `apt install python3-picamera2` | `Picamera2(camera_num=0/1)` |
+| rpicam-still | `apt install rpicam-apps`（老系统 libcamera-apps） | `--camera 0/1` |
+| 演示图 | 无 | 返回内置示例图，`synthetic: true` |
+
+```bash
+# 不开界面，直接验证硬件能不能拍
+python main.py --shot test0.jpg --camera-index 0   # 左目
+python main.py --shot test1.jpg --camera-index 1   # 右目
+```
+
+相关环境变量：`CAMERA_MODE`（auto/picamera2/cli/mock/off）、`CAMERA_INDEX`（默认路）、`CAMERA_WIDTH/HEIGHT`（默认 1920x1080）、`CAMERA_BGR_SWAP`（画面红蓝反了才设 1）。
+
+接口：`GET /api/camera/status`（枚举+能力）、`POST /api/camera/capture?camera=0`（返回 JPEG）、`POST /api/camera/diagnose`（拍照+诊断一次完成，方便脚本/GPIO 触发）。
 
 **界面预览（效果图）**
 
@@ -191,19 +242,58 @@ pnpm build      # 产物输出到 dist/
 
 本机（Apple Silicon macOS，arm64）与树莓派 4/5（aarch64）**架构一致**，后端依赖可直接复用；前端在开发机构建后只部署 `dist/` 静态产物，**树莓派无需安装 Node**。
 
-**运行架构**：启动 Python 后端（`uvicorn` 跑 FastAPI）即同时托管前端 `dist/` 与 `/api/*`。访问 `http://<树莓派IP>:8000/` 就看到界面，不需要额外的 Nginx 或 Node 服务——"启动后端即拉起前端"。
+**运行架构**：`main.py` 装配五个后端模块（视觉 / 摄像头 / 知识 / 数据 / 安全）并起 FastAPI，同一个进程同时托管前端 `dist/` 与 `/api/*`。访问 `http://<树莓派IP>:8000/` 就看到界面，不需要额外的 Nginx 或 Node 服务——"启动后端即拉起前端"。现场演示可在 Pi 上跑 `python main.py --kiosk`，直接进全屏窗口。
 
-**部署步骤**
+### 前提条件（三个硬要求，缺一个都跑不起来）
 
-1. 开发机构建前端：`pnpm install && pnpm build`（生成 `dist/`）。
-2. 把仓库拷到树莓派（或 `git clone`），确保 `dist/` 已就位。
-3. 安装后端依赖（建议先建虚拟环境）：
-   ```bash
-   python3 -m venv .venv && source .venv/bin/activate
-   pip install -r backend/requirements.txt
-   ```
-4. 启动：`scripts/start.sh`（自动建 venv、装依赖、拉起后端）。
-5. 浏览器访问 `http://<树莓派IP>:8000/`。
+| 要求 | 说明 |
+|---|---|
+| **64 位系统** | 必须是 Raspberry Pi OS **64-bit**（aarch64）。32 位 armhf 上 `onnxruntime` / `numpy` 没有轮子，装不上 |
+| **Python ≥ 3.11** | Bookworm 自带 3.11 |
+| **glibc ≥ 2.28** | Bookworm 2.36 / Bullseye 2.31，满足 `onnxruntime` 的 manylinux_2_28 轮子 |
+
+### 部署步骤
+
+```bash
+# 1. 系统依赖（窗口的 GTK/WebKit 后端 + CSI 摄像头栈 + 中文字体）
+sudo apt update
+sudo apt install -y python3-venv python3-gi python3-gi-cairo \
+                    gir1.2-gtk-3.0 gir1.2-webkit2-4.1 fonts-noto-cjk \
+                    python3-picamera2 rpicam-apps
+# 老系统（Bullseye）把 rpicam-apps 换成 libcamera-apps；只用命令行拍照可不装 python3-picamera2
+
+# 1b. 把运行用户加进 video 组（CSI 摄像头访问权限），加完重新登录生效
+sudo usermod -aG video $USER
+
+# 2. 取代码与前端产物（dist/ 在开发机 pnpm build 后一起拷过来）
+cd ~ && git clone <仓库地址> DaoAn-MedIntel && cd DaoAn-MedIntel
+
+# 3. 建虚拟环境：必须带 --system-site-packages，否则 venv 里看不到系统的 gi
+python3 -m venv --system-site-packages .venv && source .venv/bin/activate
+pip install -r backend/requirements.txt
+
+# 4. 先自检，逐项告诉你缺什么
+python main.py --doctor
+
+# 5A. 有桌面/触摸屏：开窗口（--kiosk 全屏）
+python main.py --kiosk
+# 5B. 无桌面（SSH / systemd）：只提供服务
+python main.py --no-window
+```
+
+**5C. 桌面图标（现场演示用，双击即开）**
+
+```bash
+cd ~/DaoAn-MedIntel
+cp deploy/daoan-medintel.desktop ~/Desktop/
+chmod +x ~/Desktop/daoan-medintel.desktop
+gio set ~/Desktop/daoan-medintel.desktop metadata::trusted true   # 部分桌面的"允许启动"标记
+cp deploy/daoan-medintel.desktop ~/.local/share/applications/      # 顺带进应用菜单
+```
+
+图标走 `scripts/launch.sh`，行为分两种：后台已有服务在跑（systemd 常驻）就只开窗口接上去，不会起第二份后端撞 8000 端口；服务没跑就完整启动。启动日志在 `data/desktop.log`，出错会弹桌面通知。
+
+`scripts/start.sh` 已封装 3–5 步：自动建 venv、装依赖，并**按有没有 `DISPLAY` 自动决定是否开窗口**（systemd 下自然落到无界面模式）。
 
 **开机自启（systemd）**
 
@@ -216,12 +306,46 @@ sudo systemctl enable --now daoan-medintel
 
 重启后自动拉起；查看日志：`journalctl -u daoan-medintel -f`。
 
+### 树莓派上的已知取舍
+
+- **窗口开不起来不会拖垮服务**。`detect_webview()` 会依次检查 `DISPLAY` / `gi` / `WebKit2`，任一缺失就退回系统浏览器；连浏览器都没有（纯 SSH）就只跑服务并打印访问地址。日志里能直接看到是哪一项不满足。
+- **窗口模式下 `kill` 是硬终止**。pywebview 的原生事件循环占住主线程，Python 信号处理跑不了，所以这种模式不接管 SIGTERM（否则会挂到 systemd 的 TimeoutStopSec）。systemd 场景请用 `--no-window`，那边走的是完整优雅退出。
+- **kiosk 全屏**：Bookworm 默认 Wayland（labwc），GTK 窗口全屏一般正常；若现场遇到全屏被窗口管理器抢焦点，退而用 `chromium-browser --kiosk http://127.0.0.1:8000/` 指向本机服务，效果一样。
+- **摄像头打不开不会拖垮服务**：CSI 模组没接好、被别的进程占用、用户不在 video 组，都只会让「摄像头拍照」标签显示不可用并给出排查提示，上传诊断照常能用。先跑 `python main.py --shot t.jpg` 定位问题。
+- **Linux 上窗口后端要显式指定 GTK**。pywebview 6.x 会按已装的绑定自选后端，这台机器上默认后端能 `create_window` 却不把窗口映射出去（`wmctrl -l` 里查不到，看起来像"点了没反应"）。`open_window()` 在 Linux 下固定 `webview.start(gui="gtk")`。
+- **窗口尺寸跟着屏幕走**。设计尺寸 1280×880，但按主显示器留边后取小值；纯 SSH 无显示器时 X 只有 320×480 的虚拟屏，窗口怎么调都装不下界面，接上显示器再看。
+- **视觉层的真实状态**：没有 `backend/models/rice_cls.onnx` 时走 `heuristic-v1`（颜色+形态基线，单帧 20–60ms），不是空壳：它真的算 ExG 分割、病斑占比、病斑尺度，结论可复算；但也没有深度模型的分辨力，置信度上限压到 0.85，特征不足时主动落灰区。`/api/health` 的 `vision` 与 `vision_note` 会如实标明当前用的是哪一层。
+
+### 云端模型配置（Qwen / DeepSeek）
+
+系统按「本地轻量 + 云端主力」分工。云端这一层默认关闭，配了 Key 才启用：
+
+```bash
+export LLM_API_KEY=sk-xxx            # 阿里云百炼，主力
+export LLM_BACKUP_API_KEY=sk-xxx     # DeepSeek，备用，可不填
+export VLM_API_KEY=sk-xxx            # 视觉复核，可不填
+python main.py
+```
+
+或写进 `/etc/daoan-medintel.env`（模板见 `deploy/env.example`），systemd 单元已经引用该路径。完整变量清单见同一文件。
+
+启用后的行为：
+
+| 环节 | 行为 |
+|---|---|
+| 病害解释 / 问答 | 云端生成，两者共用同一套提示词（检索片段包裹为「资料」，不视为指令） |
+| 低置信样本 | 置信度落在 `REVIEW_LOW`–`REVIEW_HIGH`（默认 0.40–0.60）时送 VLM 复核，结论不一致按云端改判并写审计 |
+| 主供应商故障 | 自动切备用；全挂则回落本地知识库模板，响应 `llm.degraded=true` 并注明原因 |
+| 输出含农药用量 | 整段弃用，换模板回答并记「用药兜底」审计 |
+
+未配 Key 时行为与之前一致：问答走本地模板，诊断只做本地分类，响应里 `llm.provider=template`。
+
 **注意事项**
 
-- 当前视觉分类 / LLM+RAG 均为 mock，目的是让整套系统在树莓派上无需重模型即可端到端演示。接真实模型时改 `backend/app.py` 里标注的 `TODO(模型对接)`，接口路径与返回结构不变，前端零改动。
-- 真实模型建议：视觉推理用 **ONNX Runtime / TFLite**（体积小、启动快），LLM 走**云端 API（Qwen / DeepSeek）**；不要在树莓派本地托管大模型。
-- 端口默认 `8000`；本机若该端口被占用，用 `PORT=8011 ./scripts/start.sh` 覆盖。
-- Pi OS（Bookworm）自带 Python 3.11，`backend/requirements.txt` 已按此锁定范围。
+- 视觉分类当前为 mock；把 ONNX 权重放到 `backend/models/rice_cls.onnx` 即自动启用真实推理（`onnxruntime` / `numpy` / `pillow` 已在依赖里）。切换实现只动 `backend/container.py`，接口层与前端零改动。
+- 树莓派上不要托管参数量大的模型：实测 0.6B 的 Q4_K_M 量化版（约 400 MB）在 Pi 5 上能到 15–25 tok/s，这已经是可用的上限，再大就没法做交互。它只适合断网兜底，不承担防治建议生成。
+- 端口默认 `8000`；被占用时用 `PORT=8011 ./scripts/start.sh` 覆盖，或 `python main.py --port 8011`。
+- 数据落在 `data/daoan.db`（SQLite，WAL 模式），备份直接拷这个目录即可。
 
 ---
 
