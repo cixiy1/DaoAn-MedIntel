@@ -1,19 +1,174 @@
-"""稻安智医后端配置。
+"""稻安智医配置。
 
 开发机（Apple Silicon arm64 macOS）与树莓派（arm64 Linux）架构一致，
-本配置可直接在两环境复用：后端既提供 /api/* 接口，也托管前端 dist/ 静态产物。
+同一份配置两处复用。所有可调项都可用环境变量覆盖，便于 systemd 注入。
+
+模块底部保留了 HOST / PORT / DEBUG / DIST_DIR 等旧常量，供既有脚本与
+`uvicorn backend.app:app` 的启动方式继续使用；新代码统一走 `load_settings()`。
 """
+from __future__ import annotations
+
 import os
+from dataclasses import dataclass, field
 
 # 项目根目录（backend/ 的父目录）
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# 前端构建产物目录（由 `pnpm build` 生成）。Pi 上只需该目录，无需 Node。
-DIST_DIR = os.path.join(BASE_DIR, "dist")
 
-# 监听地址与端口。Pi 上常用 0.0.0.0 以允许局域网访问。
-HOST = os.getenv("HOST", "0.0.0.0")
-PORT = int(os.getenv("PORT", "8000"))
+def _env_bool(name: str, default: bool = False) -> bool:
+    raw = os.getenv(name)
+    if raw is None:
+        return default
+    return raw.strip().lower() in ("1", "true", "yes", "on")
 
-# 是否启用调试（仅本机开发时用，Pi 上保持 False）
-DEBUG = os.getenv("DEBUG", "false").lower() in ("1", "true", "yes")
+
+def _env_int(name: str, default: int) -> int:
+    raw = os.getenv(name)
+    try:
+        return int(raw) if raw is not None else default
+    except ValueError:
+        return default
+
+
+@dataclass(frozen=True)
+class Settings:
+    """运行期配置。一个进程一份，装配容器时传给各模块。"""
+
+    # --- 服务 ---
+    host: str = "0.0.0.0"
+    port: int = 8000
+    debug: bool = False
+
+    # --- 目录 ---
+    base_dir: str = BASE_DIR
+    dist_dir: str = field(default="")
+    data_dir: str = field(default="")
+
+    # --- 前端 ---
+    frontend_dir: str = ""          # 存放 package.json 的前端工程根目录
+    dev_server_port: int = 5173     # --dev 时 vite 监听端口
+    dev_server_wait: float = 40.0   # 等待 vite 就绪的秒数上限
+
+    # --- 视觉模型 ---
+    model_path: str = ""            # ONNX/TFLite 权重路径；不存在时回落到基线分类器
+    vision_mode: str = "auto"       # auto / onnx / heuristic / mock
+    confidence_threshold: float = 0.60  # 低于此值判为未知/需复核
+
+    # --- 鉴权与限流 ---
+    auth_required: bool = False     # 演示态关闭；上线/比赛态设 AUTH_REQUIRED=1
+    auth_secret: str = "daoan-dev-secret-change-me"
+    auth_ttl: int = 8 * 3600
+    rate_limit_per_min: int = 120
+    login_rate_limit_per_min: int = 10
+
+    # --- 云端模型（OpenAI 兼容协议，Qwen / DeepSeek 通用）---
+    llm_provider: str = "qwen"
+    llm_base_url: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+    llm_api_key: str = ""
+    llm_model: str = ""
+    llm_backup_provider: str = "deepseek"
+    llm_backup_base_url: str = "https://api.deepseek.com/v1"
+    llm_backup_api_key: str = ""
+    llm_backup_model: str = ""
+    llm_timeout: float = 8.0
+
+    # --- 云端视觉复核（灰区样本送 VLM 二次判断）---
+    vlm_base_url: str = ""
+    vlm_api_key: str = ""
+    vlm_model: str = ""
+
+    # --- 灰区区间：本地置信度落在此区间才触发云端复核 ---
+    review_low: float = 0.40
+    review_high: float = 0.60
+
+    # --- 摄像头（MIPI CSI-2 双目模组）---
+    camera_mode: str = "auto"       # auto / picamera2 / cli / mock / off
+    camera_index: int = 0           # 默认使用哪一路（双目 0=左、1=右）
+    camera_width: int = 1920
+    camera_height: int = 1080
+    camera_bgr_swap: bool = False   # 拍到红蓝反了才打开
+
+    # --- 上传限制 ---
+    max_upload_bytes: int = 8 * 1024 * 1024
+    allowed_ext: tuple[str, ...] = (".jpg", ".jpeg", ".png", ".webp")
+    allowed_mime: tuple[str, ...] = ("image/jpeg", "image/png", "image/webp")
+
+    def __post_init__(self) -> None:
+        if not self.dist_dir:
+            object.__setattr__(self, "dist_dir", os.path.join(self.base_dir, "dist"))
+        if not self.data_dir:
+            object.__setattr__(self, "data_dir", os.path.join(self.base_dir, "data"))
+        if not self.frontend_dir:
+            object.__setattr__(self, "frontend_dir", self.base_dir)
+        if not self.model_path:
+            object.__setattr__(
+                self, "model_path", os.path.join(self.base_dir, "backend", "models", "rice_cls.onnx")
+            )
+
+    @property
+    def db_path(self) -> str:
+        return os.path.join(self.data_dir, "daoan.db")
+
+    @property
+    def demo_image_path(self) -> str:
+        """开发机上摄像头层没有硬件时用的演示图。"""
+        return os.path.join(self.base_dir, "public", "demo", "demo-leaf.jpg")
+
+    @property
+    def window_url(self) -> str:
+        """窗口/浏览器要打开的地址。"""
+        return f"http://127.0.0.1:{self.port}/"
+
+
+def load_settings(**overrides) -> Settings:
+    """从环境变量读配置，再用显式参数覆盖（命令行优先级最高）。"""
+    values = {
+        "host": os.getenv("HOST", "0.0.0.0"),
+        "port": _env_int("PORT", 8000),
+        "debug": _env_bool("DEBUG", False),
+        "dev_server_port": _env_int("DEV_PORT", 5173),
+        "confidence_threshold": float(os.getenv("CONFIDENCE_THRESHOLD", "0.60")),
+        "vision_mode": os.getenv("VISION_MODE", "auto"),
+        "auth_required": _env_bool("AUTH_REQUIRED", False),
+        "auth_secret": os.getenv("AUTH_SECRET", "daoan-dev-secret-change-me"),
+        "auth_ttl": _env_int("AUTH_TTL", 8 * 3600),
+        "rate_limit_per_min": _env_int("RATE_LIMIT_PER_MIN", 120),
+        "login_rate_limit_per_min": _env_int("LOGIN_RATE_LIMIT_PER_MIN", 10),
+        "max_upload_bytes": _env_int("MAX_UPLOAD_MB", 8) * 1024 * 1024,
+        "camera_mode": os.getenv("CAMERA_MODE", "auto"),
+        "camera_index": _env_int("CAMERA_INDEX", 0),
+        "camera_width": _env_int("CAMERA_WIDTH", 1920),
+        "camera_height": _env_int("CAMERA_HEIGHT", 1080),
+        "camera_bgr_swap": _env_bool("CAMERA_BGR_SWAP", False),
+        # 云端模型：配了 KEY 才启用；MODEL 有默认值，通常只需填 KEY
+        "llm_provider": os.getenv("LLM_PROVIDER", "qwen"),
+        "llm_base_url": os.getenv("LLM_BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1"),
+        "llm_api_key": os.getenv("LLM_API_KEY", ""),
+        "llm_model": os.getenv("LLM_MODEL", "qwen-plus"),
+        "llm_backup_provider": os.getenv("LLM_BACKUP_PROVIDER", "deepseek"),
+        "llm_backup_base_url": os.getenv("LLM_BACKUP_BASE_URL", "https://api.deepseek.com/v1"),
+        "llm_backup_api_key": os.getenv("LLM_BACKUP_API_KEY", ""),
+        "llm_backup_model": os.getenv("LLM_BACKUP_MODEL", "deepseek-v4-flash"),
+        "llm_timeout": float(os.getenv("LLM_TIMEOUT", "8")),
+        "vlm_base_url": os.getenv("VLM_BASE_URL", ""),
+        "vlm_api_key": os.getenv("VLM_API_KEY", ""),
+        "vlm_model": os.getenv("VLM_MODEL", "qwen3-vl-plus"),
+        "review_low": float(os.getenv("REVIEW_LOW", "0.40")),
+        "review_high": float(os.getenv("REVIEW_HIGH", "0.60")),
+    }
+    model_path = os.getenv("MODEL_PATH")
+    if model_path:
+        values["model_path"] = model_path
+    values.update({k: v for k, v in overrides.items() if v is not None})
+    return Settings(**values)
+
+
+# ---------------------------------------------------------------------------
+# 兼容旧引用（scripts/start.sh、uvicorn backend.app:app、历史脚本）
+# ---------------------------------------------------------------------------
+_legacy = load_settings()
+
+DIST_DIR = _legacy.dist_dir
+HOST = _legacy.host
+PORT = _legacy.port
+DEBUG = _legacy.debug

@@ -1,13 +1,35 @@
 # 稻安智医后端依赖（arm64：Apple Silicon macOS 与树莓派 aarch64 通用）
 # 安装：pip install -r backend/requirements.txt
+#
+# 树莓派额外需要窗口的系统库（pywebview 依赖 GTK/WebKit）：
+#   sudo apt install python3-gi gir1.2-webkit2-4.1
+# 只用无界面模式（systemd / SSH）可不装，启动时加 --no-window。
+#
+# 摄像头（MIPI CSI-2 双目模组）走系统包，不进 pip：
+#   sudo apt install python3-picamera2     # 首选，双摄用编号 0/1 区分
+#   或 rpicam-apps（老系统 libcamera-apps） # 命令行兜底，自动探测
+# 两者都没装时摄像头层自动降级为演示图，服务照常起。
 
-# 核心 Web 框架与 ASGI 服务器
+# ---- Web 框架与 ASGI 服务器 ----
 fastapi>=0.110,<1.0
 uvicorn[standard]>=0.29
-python-multipart>=0.0.9      # 支持 UploadFile（图像诊断文件上传）
+python-multipart>=0.0.9      # UploadFile：图像诊断文件上传
+httpx>=0.27                  # 云端模型调用（异步 + 连接池 + 超时）
 
-# ---- 真实模型阶段按需启用（注意 Pi ARM 平台的体量与性能）----
-# onnxruntime>=1.17          # 本地轻量视觉推理（替代 torch，体积小、启动快）
-# numpy>=1.26
-# pillow>=10.0               # 图像预处理
-# requests>=2.31             # 调用云端 LLM（Qwen / DeepSeek），Pi 不建议本地托管大模型
+# ---- 桌面窗口 ----
+# 装了 python main.py 直接开原生窗口；未装则回落系统浏览器
+pywebview>=4.4
+
+# ---- 视觉推理（ONNX 路径）----
+# 权重放 backend/models/rice_cls.onnx 即自动启用；无权重时这三个包不会被调用
+onnxruntime>=1.17
+# 必须锁 <2：树莓派 apt 装的 simplejpeg 是按 numpy 1.x 的 C ABI 编译的，
+# venv 里出现 numpy 2.x 会让 picamera2 导入时直接崩：
+#   ValueError: numpy.dtype size changed ... Expected 96 from C header, got 88
+# Debian 的 scipy 1.10 也要求 numpy<1.27，同一条约束一并满足。
+numpy>=1.26,<2
+pillow>=10.0                 # 解码 / 缩放 / RGB 转换
+
+# ---- 后续接入云端 LLM 时启用 ----
+# requests>=2.31             # 调用 Qwen / DeepSeek，Pi 不建议本地托管大模型
+# faiss-cpu>=1.8             # 向量检索（也可换 hnswlib / chromadb）
