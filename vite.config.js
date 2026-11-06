@@ -15,7 +15,8 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost:8000',
+        // 由 main.py --dev 通过 API_TARGET 注入后端实际端口，独立 `pnpm dev` 时回落 8000
+        target: process.env.API_TARGET || 'http://localhost:8000',
         changeOrigin: true,
       },
     },
