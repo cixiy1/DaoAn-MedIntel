@@ -2,7 +2,7 @@
 
 > 基于多模态 AI 的水稻病虫害智能诊疗与安全防护系统
 > 赛项：2026"一带一路"暨金砖国家技能发展与技术创新大赛 · AI+应用创新与安全设计赛项（BRICS2026-ST-143）
-> 参赛组别：本科组 · 大湾区赛区　|　参赛编号：〔待报名后填写〕
+> 参赛组别：高职组 · 大湾区赛区　|　参赛编号：〔待报名后填写〕
 
 ---
 
@@ -99,24 +99,29 @@ DaoAn MedIntel/
 │   ├── mock/                      # 演示用假数据
 │   ├── router/ styles/ main.js App.vue
 ├── backend/                       # Python 后端（FastAPI）：托管前端 + 提供 /api
-│   ├── container.py               # 依赖容器：决定视觉/摄像头/知识/数据/安全各用哪个实现
-│   ├── build.py                   # 组装 FastAPI 应用（路由 + CORS + 静态托管）
+│   ├── container.py               # 依赖容器：唯一决定各模块用哪个实现的地方
+│   ├── build.py                   # create_app()：路由 + CORS + 静态托管 + SPA 回退
 │   ├── api.py                     # 接口编排：诊断 / 摄像头 / 问答 / 历史 / 安全中心
 │   ├── config.py                  # 配置（环境变量可覆盖）
-│   ├── app.py                     # 兼容入口（uvicorn backend.app:app）
-│   ├── services/                  # 五个后端模块
-│   │   ├── vision.py              # 视觉分类（mock / ONNX）
-│   │   ├── camera.py              # 图像采集：picamera2 / rpicam 命令行 / 演示图（无硬件自动降级）
-│   │   ├── knowledge.py           # 知识检索与答案组织（后续换 FAISS + LLM）
+│   ├── app.py                     # ASGI 入口（uvicorn backend.app:app 亦可）
+│   ├── services/                  # 八个可替换模块
+│   │   ├── vision.py              # 视觉分类调度（onnx / heuristic-v1 / mock）
+│   │   ├── onnx_vision.py         # ONNX Runtime 推理（权重存在即启用）
+│   │   ├── heuristic_vision.py    # 规则基线：ExG 分割 + 病斑着色 + 形态判别
+│   │   ├── quality.py             # 画面质量闸：过小 / 过暗 / 过曝 / 非叶片 / 模糊
+│   │   ├── camera.py              # 图像采集：picamera2 / rpicam 命令行 / 演示图（自动降级）
+│   │   ├── knowledge.py           # 知识检索与答案组织（后续换向量检索）
+│   │   ├── llm.py                 # 云端模型：主备降级 + 灰区 VLM 复核
 │   │   ├── store.py               # SQLite：诊断记录 / 用户 / 审计日志
-│   │   └── guard.py               # 安全：上传校验 / EXIF 剥离 / 注入检测 / 拒识
-│   └── requirements.txt           # fastapi / uvicorn / pywebview / onnxruntime / numpy / pillow
-├── scripts/start.sh               # 建 venv、装依赖、跑 main.py --no-window
-├── deploy/daoan-medintel.service  # systemd 开机自启单元
+│   │   ├── guard.py               # 安全：上传校验 / EXIF 剥离 / 注入检测 / 拒识
+│   │   └── auth.py                # JWT 签发校验 + 分档限流
+│   └── requirements.txt           # fastapi / uvicorn / pywebview / onnxruntime / numpy<2 / pillow
+├── scripts/                       # start.sh / launch.sh / selftest.py / focus_*.py
+├── deploy/                        # systemd 单元 / env 模板 / 桌面图标
 └── dist/                          # 前端构建产物（pnpm build 生成，树莓派只需它）
 ```
 
-> 前端已实现为可运行原型，**默认走真实后端**（mock 由 `VITE_USE_MOCK=true` 可选启用）。后端四个模块已装配到位：视觉分类当前为 mock（有 ONNX 权重则自动切换），知识问答为本地词面检索，数据层是真实 SQLite，安全层（上传校验 / EXIF 剥离 / 注入检测 / 低置信拒识）都已实跑。准确率类指标待独立测试集验证后回填。
+> 前端已实现为可运行原型，**默认走真实后端**（mock 由 `VITE_USE_MOCK=true` 可选启用）。后端八个模块已装配到位：视觉分类在无权重时走 `heuristic-v1` 规则基线（有 ONNX 权重则自动切换），摄像头支持 MIPI CSI-2 双目，知识问答为本地词面检索，云端模型主备降级与灰区复核已就绪（配 Key 才启用），数据层是真实 SQLite，安全层（上传校验 / EXIF 剥离 / 注入检测 / 低置信拒识 / JWT / 限流）都已实跑。29 项全链路自测在 macOS 与树莓派上均通过；**病害分类准确率类指标待深度模型接入后用独立测试集验证**，不在未验证时声称数字。
 
 ---
 
@@ -139,12 +144,12 @@ DaoAn MedIntel/
 | `ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx` | 路演 PPT(21 页) |
 | `README.md` | 本说明书 |
 | `src/`（前端原型） | Vue 3 + Element Plus 可运行前端，默认调真实后端 /api（mock 可选） |
-| `backend/`（后端骨架） | FastAPI 后端，托管前端 dist/ + 提供 /api（当前 mock 返回） |
+| `backend/`（后端服务） | FastAPI + 八个可替换服务模块，托管 `dist/` 并提供 `/api/*`；接口契约见 `docs/api.md` |
 | `scripts/start.sh` / `deploy/*.service` | 树莓派启动与开机自启 |
 
 ---
 
-## 前端原型（src/）
+## 十、程序入口与前端原型（src/）
 
 基于 **Vue 3 + Element Plus + Vue Router + Vite** 实现，对应文档中的「用户交互」与五大功能模块。**默认走真实后端**（`/api/*` 由 FastAPI 响应）；仅在 `.env` 设 `VITE_USE_MOCK=true` 时才用 `src/mock` 兜底，便于不起后端时单独演示界面。
 
@@ -188,7 +193,7 @@ python main.py --shot a.jpg    # 用 CSI 摄像头拍一张存盘后退出（验
 2. 开发态已配置 Vite 代理（`/api` → `http://localhost:8000`）；后端独立部署时用 `.env` 的 `VITE_API_BASE` 改为后端地址。
 3. 是否需要 mock 由环境变量决定：`VITE_USE_MOCK=true` 走前端内置假数据，未设置（默认）走真实后端。切换无需改代码。
 
-> 视觉分类当前为 mock（放 ONNX 权重到 `backend/models/rice_cls.onnx` 即自动切换）；问答走本地知识库词面检索；诊断记录与审计日志已落 SQLite（`data/daoan.db`）。详见 TODO.md。
+> 视觉分类在无权重时走 `heuristic-v1` 规则基线（放 ONNX 权重到 `backend/models/rice_cls.onnx` 即自动切换）；问答走本地知识库词面检索，配了云端 Key 则由主备链式降级生成；诊断记录与审计日志已落 SQLite（`data/daoan.db`）。剩余缺口见 TODO.md。
 
 **摄像头采集（MIPI CSI-2 双目）**
 
@@ -238,11 +243,11 @@ python main.py --shot test1.jpg --camera-index 1   # 右目
 
 ---
 
-## 树莓派部署（ARM64 Linux）
+## 十一、树莓派部署（ARM64 Linux）
 
 本机（Apple Silicon macOS，arm64）与树莓派 4/5（aarch64）**架构一致**，后端依赖可直接复用；前端在开发机构建后只部署 `dist/` 静态产物，**树莓派无需安装 Node**。
 
-**运行架构**：`main.py` 装配五个后端模块（视觉 / 摄像头 / 知识 / 数据 / 安全）并起 FastAPI，同一个进程同时托管前端 `dist/` 与 `/api/*`。访问 `http://<树莓派IP>:8000/` 就看到界面，不需要额外的 Nginx 或 Node 服务——"启动后端即拉起前端"。现场演示可在 Pi 上跑 `python main.py --kiosk`，直接进全屏窗口。
+**运行架构**：`main.py` 装配八个后端模块（视觉 / 摄像头 / 质量 / 知识 / 云端模型 / 数据 / 安全 / 鉴权）并起 FastAPI，同一个进程同时托管前端 `dist/` 与 `/api/*`。访问 `http://<树莓派IP>:8000/` 就看到界面，不需要额外的 Nginx 或 Node 服务——"启动后端即拉起前端"。现场演示可在 Pi 上跑 `python main.py --kiosk`，直接进全屏窗口。
 
 ### 前提条件（三个硬要求，缺一个都跑不起来）
 
@@ -327,7 +332,7 @@ export VLM_API_KEY=sk-xxx            # 视觉复核，可不填
 python main.py
 ```
 
-或写进 `/etc/daoan-medintel.env`（模板见 `deploy/env.example`），systemd 单元已经引用该路径。完整变量清单见同一文件。
+或写进 `/etc/daoan-medintel.env`（模板见 `deploy/env.example`）。注意 `deploy/daoan-medintel.service` 里**没有** `EnvironmentFile`，需要手动加一行 `EnvironmentFile=-/etc/daoan-medintel.env`，否则 Key 读不到。完整变量清单见同一文件。
 
 启用后的行为：
 
@@ -342,15 +347,33 @@ python main.py
 
 **注意事项**
 
-- 视觉分类当前为 mock；把 ONNX 权重放到 `backend/models/rice_cls.onnx` 即自动启用真实推理（`onnxruntime` / `numpy` / `pillow` 已在依赖里）。切换实现只动 `backend/container.py`，接口层与前端零改动。
+- **视觉层当前是规则基线，不是深度模型**。没有 `backend/models/rice_cls.onnx` 时走 `heuristic-v1`：真的算 ExG 分割、病斑占比、病斑尺度，结论可复算，但它没学过任何一张病叶，阈值是手定的。把 ONNX 权重放到 `backend/models/rice_cls.onnx` 即自动启用真实推理（`onnxruntime` / `numpy` / `pillow` 已在依赖里）。切换实现只动 `backend/container.py`，接口层与前端零改动。训练与接入流程见 `docs/model.md`。
 - 树莓派上不要托管参数量大的模型：实测 0.6B 的 Q4_K_M 量化版（约 400 MB）在 Pi 5 上能到 15–25 tok/s，这已经是可用的上限，再大就没法做交互。它只适合断网兜底，不承担防治建议生成。
 - 端口默认 `8000`；被占用时用 `PORT=8011 ./scripts/start.sh` 覆盖，或 `python main.py --port 8011`。
 - 数据落在 `data/daoan.db`（SQLite，WAL 模式），备份直接拷这个目录即可。
 
 ---
 
-## 十、免责声明
+## 十二、工程文档
+
+本文是给评审看的整体介绍。开发与运维细节在 `docs/` 下：
+
+| 文档 | 内容 |
+|---|---|
+| [`docs/README.md`](docs/README.md) | 文档索引与一句话架构 |
+| [`docs/architecture.md`](docs/architecture.md) | 分层结构、依赖方向、诊断链路时序、扩展点 |
+| [`docs/api.md`](docs/api.md) | 11 个 HTTP 接口的完整契约与错误码 |
+| [`docs/deployment.md`](docs/deployment.md) | 开发机 / 树莓派 / systemd 部署与环境变量 |
+| [`docs/model.md`](docs/model.md) | 模型分层、当前实现、训练与权重接入 |
+| [`docs/testing.md`](docs/testing.md) | 29 项自测清单、判据阈值、真机实测数据 |
+| [`docs/development.md`](docs/development.md) | 环境搭建、代码约定、提交规范 |
+| [`docs/CHANGELOG.md`](docs/CHANGELOG.md) | 按时间记录变更 |
+| [`TODO.md`](TODO.md) | 待办与已知缺口 |
+
+---
+
+## 十三、免责声明
 
 - 本系统是辅助决策工具，不替代农技人员现场鉴定；用药建议请结合当地农技部门指导。
-- 本文档中涉及准确率、Macro-F1 等运行与测试指标的部分，均为**规划占位**，待 `src/` 源码实现与独立测试集验证后回填，不在未验证时声称高指标。
+- 本文档中涉及准确率、Macro-F1 等**病害分类精度**指标的段落，在深度模型接入前不作声称。已实测且可复现的数字只有两类：链路的响应延迟（树莓派上传诊断 131ms、摄像头采集 485ms）与自测通过项（29/29），其余精度指标待独立测试集验证后回填。
 - 参赛编号、部分账号信息待报名后填写，不预先编造。
