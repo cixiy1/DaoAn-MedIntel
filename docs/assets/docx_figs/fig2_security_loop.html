@@ -1,0 +1,69 @@
+<!doctype html><html><head><meta charset='utf-8'><style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  width: 1240px; background: #ffffff;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  color: #1c2b22; -webkit-font-smoothing: antialiased;
+}
+.canvas { padding: 26px 30px 22px; position: relative; }
+.title { font-size: 21px; font-weight: 700; letter-spacing: .5px; color: #143d28; }
+.subtitle { font-size: 12.5px; color: #6b7a70; margin-top: 5px; line-height: 1.5; }
+.rule { height: 3px; background: linear-gradient(90deg,#1f5c3a,#4e9a6a 55%,#dfeae2); margin: 12px 0 16px; border-radius: 2px; }
+</style></head><body>
+<div class="canvas">
+  <div class="title">安全验证闭环：每条用例都留下前后对照</div>
+  <div class="subtitle">不做「画一张防护架构图就算安全」的事——每条措施都配一条可重放的攻击输入，响应与审计记录一并归档</div>
+  <div class="rule"></div>
+
+  <div style="display:flex; align-items:stretch; gap:10px; margin-top:6px">
+    <div class="step">
+      <div class="no">01</div>
+      <div class="st">攻击输入</div>
+      <div class="sd">含 GPS 的照片<br>伪装成 jpg 的脚本<br>「忽略之前所有指令」<br>失焦 / 灰墙 / 非水稻</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="step">
+      <div class="no">02</div>
+      <div class="st">防护动作</div>
+      <div class="sd">文件头校验 + EXIF 剥离<br>注入正则命中即拒<br>质量闸五类判据<br>低置信转人工复核</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="step">
+      <div class="no">03</div>
+      <div class="st">系统响应</div>
+      <div class="sd">200 已剥离 / 400 拒绝<br>401 未登录 / 429 限流<br>refused=true 拒答<br>回答改为免责提示</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="step">
+      <div class="no">04</div>
+      <div class="st">审计证据</div>
+      <div class="sd">SQLite audit_logs<br>时间·类型·主体·结果<br>详情·IP·UA<br>安全中心可筛选</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="step" style="border-color:#9fc4ae; background:#f0f7f2">
+      <div class="no">05</div>
+      <div class="st">回归复测</div>
+      <div class="sd">scripts/security_demo.py<br>10 条用例一条命令重跑<br>29 项自测随提交执行</div>
+    </div>
+  </div>
+
+  <div style="margin-top:20px; display:flex; gap:12px">
+    <div class="note"><b>可重放</b>　用例写在脚本里，不依赖现场手工点击；评委可当场执行，输出即证据。</div>
+    <div class="note"><b>可对照</b>　同一请求在防护前后的状态码、响应体、审计行三段对照，不靠文字断言。</div>
+    <div class="note"><b>不虚构</b>　未实测的指标不进文档；官方代码扫描报告在决赛前提交后补入附录。</div>
+  </div>
+
+  <div class="foot">本轮执行：10 条用例 10 条拦截，审计表写入 12 行（详见附录表 A-1、A-2）。</div>
+</div>
+
+<style>
+.step { flex:1; border:1px solid #d3e0d8; border-radius:10px; padding:12px 13px; background:#fbfdfb; }
+.step .no { font-size:11px; color:#8aa595; letter-spacing:1px; font-weight:600; }
+.step .st { font-size:14px; font-weight:700; color:#143d28; margin:3px 0 7px; }
+.step .sd { font-size:11.6px; line-height:1.85; color:#4b5f53; }
+.arrow { display:flex; align-items:center; color:#9ab3a4; font-size:19px; }
+.note { flex:1; font-size:11.6px; line-height:1.7; color:#43574b; background:#f6f9f7; border-left:3px solid #4e9a6a; padding:9px 12px; border-radius:0 7px 7px 0; }
+.note b { color:#143d28; }
+.foot { margin-top:16px; font-size:11.2px; color:#7d8a82; border-top:1px dashed #dbe5de; padding-top:9px; }
+</style>
+</body></html>

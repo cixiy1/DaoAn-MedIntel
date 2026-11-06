@@ -1,0 +1,79 @@
+<!doctype html><html><head><meta charset='utf-8'><style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  width: 1240px; background: #ffffff;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  color: #1c2b22; -webkit-font-smoothing: antialiased;
+}
+.canvas { padding: 26px 30px 22px; position: relative; }
+.title { font-size: 21px; font-weight: 700; letter-spacing: .5px; color: #143d28; }
+.subtitle { font-size: 12.5px; color: #6b7a70; margin-top: 5px; line-height: 1.5; }
+.rule { height: 3px; background: linear-gradient(90deg,#1f5c3a,#4e9a6a 55%,#dfeae2); margin: 12px 0 16px; border-radius: 2px; }
+</style></head><body>
+<div class="canvas">
+  <div class="title">总体架构与安全分层</div>
+  <div class="subtitle">前端 Vue 3 / Element Plus 经 HTTP 调用 FastAPI；后端按「接入—业务—模型—数据」组织，三层防护横贯同一请求链路</div>
+  <div class="rule"></div>
+
+  <div class="grid">
+    <div class="band" style="grid-row:1; background:#f4f7f4; border-color:#cfdcd3">
+      <div class="tag" style="background:#6b7a70">用户</div>
+      <div class="txt">农户 / 家庭农场　·　基层农技员　·　管理员</div>
+    </div>
+    <div class="band" style="grid-row:2; background:#f6f9f7; border-color:#d3e0d8">
+      <div class="tag" style="background:#4e9a6a">前端</div>
+      <div class="txt">图像诊断（上传 / 拍照）· 农业问答 · 历史记录 · 安全中心</div>
+    </div>
+    <div class="band" style="grid-row:3; background:#eef5f0; border-color:#9fc4ae; border-width:2px">
+      <div class="tag" style="background:#1f5c3a">接入与安全</div>
+      <div class="txt">
+        <b>上传四重校验</b>（扩展名 / MIME / 文件头 / 体积）· <b>EXIF 剥离</b> ·
+        <b>JWT HS256</b> · <b>滑动窗口限流</b> 120/min（登录 10/min）· <b>注入检测</b> ·
+        <b>审计留痕</b>（时间 / 主体 / 动作 / 结果 / IP / UA）
+      </div>
+    </div>
+    <div class="band" style="grid-row:4; background:#f7faf8; border-color:#d3e0d8">
+      <div class="tag" style="background:#4e9a6a">业务编排</div>
+      <div class="txt">诊断链路 · 拍照即诊断 · 知识问答 · 历史查询（RBAC）· 安全概览</div>
+    </div>
+    <div class="band" style="grid-row:5; background:#f7faf8; border-color:#d3e0d8">
+      <div class="tag" style="background:#4e9a6a">模型层</div>
+      <div class="txt">
+        本地视觉基线 <b>heuristic-v1</b>（ONNX 权重接入位就绪）　|　
+        云端 <b>qwen-plus → deepseek</b> 主备降级　|　<b>VLM</b> 灰区复核 0.40–0.60
+      </div>
+    </div>
+    <div class="band" style="grid-row:6; background:#f4f7f4; border-color:#cfdcd3">
+      <div class="tag" style="background:#6b7a70">数据</div>
+      <div class="txt">SQLite WAL（诊断 / 用户 / 审计）· 知识库 Markdown 5 篇规程 · 临时目录隔离</div>
+    </div>
+
+    <div class="pillar" style="grid-row:3; background:#eaf3ec; border-color:#9fc4ae">
+      <div class="pk">应用安全</div>
+      <div class="pv">鉴权 · 限流 · RBAC<br>上传校验 · 审计</div>
+    </div>
+    <div class="pillar" style="grid-row:5; background:#eef4f9; border-color:#a9c4d8">
+      <div class="pk">模型安全</div>
+      <div class="pv">质量闸 · 拒识<br>注入防护 · 剂量拦截</div>
+    </div>
+    <div class="pillar" style="grid-row:6; background:#f6f1e6; border-color:#d3c2a0">
+      <div class="pk">数据安全</div>
+      <div class="pv">EXIF 剥离 · 账户隔离<br>日志脱敏 · 审计留痕</div>
+    </div>
+  </div>
+
+  <div class="foot">三层防护不是并列的模块，而是同一请求链路上的连续动作：先剥离元数据，再校验画面，最后约束输出。同一进程同时托管 dist/ 与 /api/*，树莓派 Pi 5 上以 systemd 常驻。</div>
+</div>
+
+<style>
+.grid { display:grid; grid-template-columns: 1fr 198px; gap:9px 16px; align-items:stretch; }
+.band { display:flex; align-items:center; gap:12px; border:1px solid; border-radius:9px; padding:11px 14px; }
+.band .tag { flex:0 0 74px; text-align:center; color:#fff; font-size:12px; font-weight:600; padding:5px 0; border-radius:6px; letter-spacing:.4px; }
+.band .txt { font-size:12.6px; line-height:1.6; color:#22352a; }
+.band .txt b { color:#143d28; font-weight:600; }
+.pillar { border:1px solid; border-radius:9px; padding:9px 12px; display:flex; flex-direction:column; justify-content:center; }
+.pillar .pk { font-size:12.4px; font-weight:700; color:#24402f; }
+.pillar .pv { font-size:10.9px; color:#5c6f63; line-height:1.6; margin-top:3px; }
+.foot { margin-top:14px; font-size:11.2px; color:#7d8a82; border-top:1px dashed #dbe5de; padding-top:9px; line-height:1.65; }
+</style>
+</body></html>

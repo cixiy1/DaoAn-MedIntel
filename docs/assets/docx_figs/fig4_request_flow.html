@@ -1,0 +1,60 @@
+<!doctype html><html><head><meta charset='utf-8'><style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  width: 1240px; background: #ffffff;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  color: #1c2b22; -webkit-font-smoothing: antialiased;
+}
+.canvas { padding: 26px 30px 22px; position: relative; }
+.title { font-size: 21px; font-weight: 700; letter-spacing: .5px; color: #143d28; }
+.subtitle { font-size: 12.5px; color: #6b7a70; margin-top: 5px; line-height: 1.5; }
+.rule { height: 3px; background: linear-gradient(90deg,#1f5c3a,#4e9a6a 55%,#dfeae2); margin: 12px 0 16px; border-radius: 2px; }
+</style></head><body>
+<div class="canvas">
+  <div class="title">后端请求处理：四道闸依次收窄，失败都有明确出口</div>
+  <div class="subtitle">所有 /api/* 共用一条依赖链，安全动作发生在业务之前；每个失败分支都返回可执行的中文提示，并写入审计</div>
+  <div class="rule"></div>
+
+  <div class="flow">
+    <div class="fv">请求</div>
+    <div class="fa">→</div>
+    <div class="fb"><b>限流</b><span>滑动窗口<br>120/min · 登录 10/min</span></div>
+    <div class="fa">→</div>
+    <div class="fb"><b>鉴权</b><span>HS256 校验签名与 exp<br>AUTH_REQUIRED=1 强制</span></div>
+    <div class="fa">→</div>
+    <div class="fb"><b>路由分发</b><span>诊断 / 拍照 / 问答<br>历史 / 安全概览</span></div>
+    <div class="fa">→</div>
+    <div class="fb"><b>上传校验</b><span>扩展名 · MIME<br>文件头 · 体积</span></div>
+    <div class="fa">→</div>
+    <div class="fb"><b>质量闸</b><span>短边 · 亮度 · 高光<br>叶片占比 · 模糊</span></div>
+    <div class="fa">→</div>
+    <div class="fb" style="border-color:#9fc4ae; background:#f0f7f2"><b>识别与生成</b><span>基线 / ONNX<br>云端主备 + 复核</span></div>
+    <div class="fa">→</div>
+    <div class="fv" style="flex:0 0 74px; background:#1f5c3a; color:#fff; border-color:#1f5c3a; line-height:1.45">响应<br>与审计</div>
+  </div>
+
+  <div class="exits">
+    <div class="ex"><span class="code">429</span>请求过于频繁，请 N 秒后再试<span class="ra">Retry-After</span></div>
+    <div class="ex"><span class="code">401</span>未登录或登录已失效<span class="ra">WWW-Authenticate</span></div>
+    <div class="ex"><span class="code">400</span>文件头不是 JPEG/PNG/WebP，已拒绝<span class="ra">上传拦截</span></div>
+    <div class="ex"><span class="code">400</span>画面模糊 / 未检测到叶片 / 过暗<span class="ra">质量拦截</span></div>
+    <div class="ex"><span class="code">503</span>摄像头不可用，附排查提示<span class="ra">拍照失败</span></div>
+  </div>
+
+  <div class="foot">四道闸的设计取舍：宁可多拦一次让人重拍，也不让一张糊图进入模型得出一个像样的假结论。</div>
+</div>
+
+<style>
+.flow { display:flex; align-items:center; gap:5px; }
+.fv { flex:0 0 62px; text-align:center; font-size:12px; font-weight:700; color:#1f5c3a; border:1.5px solid #9fc4ae; border-radius:7px; padding:9px 4px; background:#f4f9f6; }
+.fb { flex:1; border:1px solid #d3e0d8; border-radius:8px; padding:9px 8px; background:#fbfdfb; text-align:center; }
+.fb b { display:block; font-size:12px; color:#143d28; margin-bottom:3px; }
+.fb span { font-size:10.4px; color:#5c6f63; line-height:1.6; }
+.fa { color:#9ab3a4; font-size:13px; }
+.exits { margin-top:18px; display:grid; grid-template-columns:1fr 1fr; gap:8px 14px; }
+.ex { font-size:11.4px; color:#43574b; line-height:1.6; border-left:3px solid #d3a94e; padding:6px 10px; background:#fbf9f2; border-radius:0 6px 6px 0; }
+.ex .code { display:inline-block; min-width:34px; font-weight:700; color:#8a6a1f; }
+.ex .ra { float:right; font-size:10.4px; color:#8a978f; }
+.foot { margin-top:16px; font-size:11.2px; color:#7d8a82; border-top:1px dashed #dbe5de; padding-top:9px; }
+</style>
+</body></html>
