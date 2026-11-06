@@ -1,6 +1,11 @@
 # macOS system files
 .DS_Store
 
+# IDE（JetBrains / VSCode 本地配置）
+.idea/
+.vscode/
+*.iml
+
 # Python
 __pycache__/
 *.pyc
@@ -14,6 +19,13 @@ venv/
 # 前端构建产物
 dist/
 *.local
+
+# 运行期数据（SQLite 诊断记录 / 审计日志，本地生成）
+data/
+
+# 视觉权重体积大，按需单独分发
+backend/models/*.onnx
+backend/models/*.tflite
 
 # 依赖（后续 src 实现时按需补充）
 node_modules/
