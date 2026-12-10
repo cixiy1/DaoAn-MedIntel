@@ -30,6 +30,36 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 # 图片按 14.0cm 排，留一点余量，避免顶出页框边线。
 FIG_WIDTH = Cm(14.0)
 
+# 报名后拿到的正式参赛编号。模板封面写的是占位符，每次重出文档都要填进去，
+# 所以放在生成脚本里，不直接改 docx —— 直接改会在下一次 build 时丢掉。
+ENTRY_NO = "A-204"
+ENTRY_PLACEHOLDER = "〔待报名后填写〕"
+
+
+def _fill_entry_no(doc) -> None:
+    """把封面上的参赛编号占位符换成正式编号，保留原有 run 的字体与行距。
+
+    占位符出现在普通段落里，但不同版本的模板可能挪进页框表格，
+    所以段落、表格单元格、嵌套单元格都扫一遍。
+    """
+    def replace_in_par(par) -> None:
+        for run in par.runs:
+            if ENTRY_PLACEHOLDER in run.text:
+                run.text = run.text.replace(ENTRY_PLACEHOLDER, ENTRY_NO)
+
+    for par in doc.paragraphs:
+        replace_in_par(par)
+    for table in doc.tables:
+        for row in table.rows:
+            for cell in row.cells:
+                for par in cell.paragraphs:
+                    replace_in_par(par)
+                for nested in cell.tables:
+                    for r2 in nested.rows:
+                        for c2 in r2.cells:
+                            for par in c2.paragraphs:
+                                replace_in_par(par)
+
 
 def _body_par(doc, text: str, *, size: float = 10.5, indent: int = 2, align=WD_ALIGN_PARAGRAPH.JUSTIFY,
               before: int = 0, after: int = 0, bold: bool = False, font: str = "宋体", color: str | None = None):
@@ -140,6 +170,7 @@ def prune_media(path: str) -> None:
 def build(src: str, out: str, content_module: str, figures: list[tuple[str, str]], appendix: list[str]) -> None:
     mod = importlib.import_module(content_module)
     doc = Document(src)
+    _fill_entry_no(doc)
     fill_frame(doc, mod.BLOCKS)
     _page_break_before_table(doc)
     _clear_after_table(doc)
@@ -171,13 +202,19 @@ A2_APPENDIX = [
     "# 一、复现方式",
     "安全用例：在项目根目录执行 python scripts/security_demo.py，默认跑完 10 条用例并打印响应与审计记录；"
     "加 --json 参数可导出结构化结果，便于归档或比对。",
-    "功能回归：python scripts/selftest.py，覆盖 29 项，全部通过时退出码为 0。",
+    "功能回归：python scripts/selftest.py，覆盖 29 项，全部通过时退出码为 0。"
+    "客户端另有 19 项测试（cd mobile && flutter test）。",
+    "实时链路口令：在服务端设 LIVE_TOKEN 后重启，访问 /live/stream 不带 token 应返回 401；"
+    "未设 token 时从另一台设备 POST /live/llm 应返回 403。两条都能当场上手验。",
     "# 二、材料清单",
     "安全测试记录：见正文表 6-1、表 6-2，原始输出保存在 data/ 目录（运行后生成）。",
+    "实时链路验收记录：见 docs/testing.md 第三节，含状态基线、推流出帧、掩膜与框的面积比区间。",
     "官方代码安全检查报告：决赛前提交源码后生成，随本说明书的补充材料一同归档。",
     "# 三、口径说明",
     "正文所列状态码、响应文案、审计字段均取自代码实际输出；未实测的指标（拒识率、误拒率、"
     "渗透测试结论）标注为待办，不做估算，也不写成已完成。",
+    "实时链路的两个已知缺口写在正文第七节：/live/capture 与 /live/chat 未校验口令，抓帧不过质量闸。"
+    "两条都是当前实现的真实状态，补法也已写明。",
 ]
 
 

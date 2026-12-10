@@ -177,9 +177,15 @@ class Store:
             return diag_id
 
     def list_diagnoses(self, user: str | None = None, limit: int = 20) -> list[dict]:
-        """user 为 None 表示不按用户过滤（如农技员/管理员视角）。"""
+        """user 为 None 表示不按用户过滤（如农技员/管理员视角）。
+
+        explanation 一并带出：历史页要能点开看当初那份报告，只有类别和置信度
+        等于让人重新猜一遍当时的结论。fileName 用来区分记录来源——
+        capture- 开头是定格分析留下的，live- 开头是只存结论的那一种。
+        """
         sql = (
-            "SELECT d.id, d.category, d.confidence, d.is_unknown, u.name AS user, d.created_at"
+            "SELECT d.id, d.category, d.confidence, d.is_unknown, d.file_name,"
+            " d.explanation, u.name AS user, d.created_at"
             " FROM diagnoses d JOIN users u ON u.id = d.user_id"
         )
         params: list = []
@@ -195,9 +201,15 @@ class Store:
                 "id": r["id"],
                 "category": r["category"],
                 "confidence": r["confidence"],
+                "isUnknown": bool(r["is_unknown"]),
+                "fileName": r["file_name"],
+                "explanation": r["explanation"] or "",
                 "user": r["user"],
                 "createdAt": r["created_at"],
-                "risk": "低置信已拒识" if r["is_unknown"] else "已提示复核",
+                # 低置信是「拒识后转人工」，正常记录是「按阈值正常出具」。
+                # 这两个说法不能互换：以前把正常记录也写成「已提示复核」，
+                # 历史页上每条都像出了问题。
+                "risk": "低置信 · 建议复核" if r["is_unknown"] else "高于阈值 · 正常出具",
             }
             for r in rows
         ]

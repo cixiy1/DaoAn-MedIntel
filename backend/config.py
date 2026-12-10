@@ -87,6 +87,24 @@ class Settings:
     camera_width: int = 1920
     camera_height: int = 1080
     camera_bgr_swap: bool = False   # 拍到红蓝反了才打开
+    # 白平衡：auto 交给 libcamera；偏色时改 indoor/daylight/fluorescent/tungsten/cloudy
+    camera_awb: str = "auto"
+    # 手动色温增益 "R,B"，填了就关掉自动（只有固定色温模式也不对时才用）
+    camera_colour_gains: str = ""
+    demo_image: str = ""             # 无摄像头时的演示图；留空用 public/demo/demo-leaf.jpg
+
+    # --- 实时链路（Pi 端采集 + 分割推理 + 局域网推送）---
+    live_enabled: bool = True
+    live_model_path: str = ""        # 分割权重；.pt 走 ultralytics，.onnx 走 onnxruntime
+    live_model_kind: str = "auto"    # auto / ultralytics / onnx / mock
+    live_conf: float = 0.25          # 低于此值的实例直接丢
+    live_iou: float = 0.45
+    live_imgsz: int = 640
+    live_stream_fps: int = 20        # 推给客户端的画面帧率上限
+    live_infer_fps: float = 6.0      # 推理频率上限，Pi 5 上别开太高
+    live_jpeg_quality: int = 78
+    live_max_instances: int = 20
+    live_token: str = ""             # 留空则不校验，局域网演示方便；对外网暴露前务必设置
 
     # --- 上传限制 ---
     max_upload_bytes: int = 8 * 1024 * 1024
@@ -104,6 +122,10 @@ class Settings:
             object.__setattr__(
                 self, "model_path", os.path.join(self.base_dir, "backend", "models", "rice_cls.onnx")
             )
+        if not self.live_model_path:
+            object.__setattr__(
+                self, "live_model_path", os.path.join(self.base_dir, "backend", "models", "rice_seg.onnx")
+            )
 
     @property
     def db_path(self) -> str:
@@ -111,7 +133,15 @@ class Settings:
 
     @property
     def demo_image_path(self) -> str:
-        """开发机上摄像头层没有硬件时用的演示图。"""
+        """开发机上摄像头层没有硬件时用的演示图。
+
+        `LIVE_DEMO_IMAGE` 可以指向任何一张图，方便没有摄像头时拿真实病叶特写验证推理。
+        相对路径按项目根目录解析。
+        """
+        if self.demo_image:
+            if os.path.isabs(self.demo_image):
+                return self.demo_image
+            return os.path.join(self.base_dir, self.demo_image)
         return os.path.join(self.base_dir, "public", "demo", "demo-leaf.jpg")
 
     @property
@@ -140,6 +170,8 @@ def load_settings(**overrides) -> Settings:
         "camera_width": _env_int("CAMERA_WIDTH", 1920),
         "camera_height": _env_int("CAMERA_HEIGHT", 1080),
         "camera_bgr_swap": _env_bool("CAMERA_BGR_SWAP", False),
+        "camera_awb": os.getenv("CAMERA_AWB", "auto"),
+        "camera_colour_gains": os.getenv("CAMERA_COLOUR_GAINS", ""),
         # 云端模型：配了 KEY 才启用；MODEL 有默认值，通常只需填 KEY
         "llm_provider": os.getenv("LLM_PROVIDER", "qwen"),
         "llm_base_url": os.getenv("LLM_BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1"),
@@ -148,14 +180,28 @@ def load_settings(**overrides) -> Settings:
         "llm_backup_provider": os.getenv("LLM_BACKUP_PROVIDER", "deepseek"),
         "llm_backup_base_url": os.getenv("LLM_BACKUP_BASE_URL", "https://api.deepseek.com/v1"),
         "llm_backup_api_key": os.getenv("LLM_BACKUP_API_KEY", ""),
-        "llm_backup_model": os.getenv("LLM_BACKUP_MODEL", "deepseek-v4-flash"),
+        "llm_backup_model": os.getenv("LLM_BACKUP_MODEL", "deepseek-flash"),
         "llm_timeout": float(os.getenv("LLM_TIMEOUT", "8")),
         "vlm_base_url": os.getenv("VLM_BASE_URL", ""),
         "vlm_api_key": os.getenv("VLM_API_KEY", ""),
         "vlm_model": os.getenv("VLM_MODEL", "qwen3-vl-plus"),
         "review_low": float(os.getenv("REVIEW_LOW", "0.40")),
         "review_high": float(os.getenv("REVIEW_HIGH", "0.60")),
+        "live_enabled": _env_bool("LIVE_ENABLED", True),
+        "live_model_kind": os.getenv("LIVE_MODEL_KIND", "auto"),
+        "live_conf": float(os.getenv("LIVE_CONF", "0.25")),
+        "live_iou": float(os.getenv("LIVE_IOU", "0.45")),
+        "live_imgsz": _env_int("LIVE_IMGSZ", 640),
+        "live_stream_fps": _env_int("LIVE_STREAM_FPS", 20),
+        "live_infer_fps": float(os.getenv("LIVE_INFER_FPS", "6")),
+        "live_jpeg_quality": _env_int("LIVE_JPEG_QUALITY", 78),
+        "live_max_instances": _env_int("LIVE_MAX_INSTANCES", 20),
+        "live_token": os.getenv("LIVE_TOKEN", ""),
+        "demo_image": os.getenv("LIVE_DEMO_IMAGE", ""),
     }
+    live_model = os.getenv("LIVE_MODEL_PATH")
+    if live_model:
+        values["live_model_path"] = live_model
     model_path = os.getenv("MODEL_PATH")
     if model_path:
         values["model_path"] = model_path

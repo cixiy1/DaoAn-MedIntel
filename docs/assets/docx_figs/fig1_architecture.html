@@ -12,7 +12,7 @@ body {
 </style></head><body>
 <div class="canvas">
   <div class="title">总体架构与安全分层</div>
-  <div class="subtitle">前端 Vue 3 / Element Plus 经 HTTP 调用 FastAPI；后端按「接入—业务—模型—数据」组织，三层防护横贯同一请求链路</div>
+  <div class="subtitle">浏览器与 Flutter 客户端经 HTTP / WebSocket 调用 FastAPI；后端按「接入—业务—模型—数据」组织，三层防护横贯同一请求链路</div>
   <div class="rule"></div>
 
   <div class="grid">
@@ -22,7 +22,7 @@ body {
     </div>
     <div class="band" style="grid-row:2; background:#f6f9f7; border-color:#d3e0d8">
       <div class="tag" style="background:#4e9a6a">前端</div>
-      <div class="txt">图像诊断（上传 / 拍照）· 农业问答 · 历史记录 · 安全中心</div>
+      <div class="txt">图像诊断（上传 / 拍照）· 实时画面与快门 · 农业问答 · 历史记录 · 安全中心</div>
     </div>
     <div class="band" style="grid-row:3; background:#eef5f0; border-color:#9fc4ae; border-width:2px">
       <div class="tag" style="background:#1f5c3a">接入与安全</div>
@@ -34,18 +34,18 @@ body {
     </div>
     <div class="band" style="grid-row:4; background:#f7faf8; border-color:#d3e0d8">
       <div class="tag" style="background:#4e9a6a">业务编排</div>
-      <div class="txt">诊断链路 · 拍照即诊断 · 知识问答 · 历史查询（RBAC）· 安全概览</div>
+      <div class="txt">诊断链路 · 实时推流 720p/20fps · 快门抓拍 · 知识问答 · 历史查询（RBAC）· 安全概览</div>
     </div>
     <div class="band" style="grid-row:5; background:#f7faf8; border-color:#d3e0d8">
       <div class="tag" style="background:#4e9a6a">模型层</div>
       <div class="txt">
-        本地视觉基线 <b>heuristic-v1</b>（ONNX 权重接入位就绪）　|　
-        云端 <b>qwen-plus → deepseek</b> 主备降级　|　<b>VLM</b> 灰区复核 0.40–0.60
+        本地 <b>YOLOv8n-seg</b> 分割（4 类 · Mask mAP50 0.7732 · Pi 5 单帧 295ms）　|　
+        云端 <b>LLM 主备降级</b>（OpenAI 兼容）　|　<b>VLM</b> 灰区复核 0.40–0.60
       </div>
     </div>
     <div class="band" style="grid-row:6; background:#f4f7f4; border-color:#cfdcd3">
       <div class="tag" style="background:#6b7a70">数据</div>
-      <div class="txt">SQLite WAL（诊断 / 用户 / 审计）· 知识库 Markdown 5 篇规程 · 临时目录隔离</div>
+      <div class="txt">SQLite WAL（诊断 / 用户 / 审计）· 知识库 5 篇规程 · 分割权重 rice_seg.onnx（13MB）</div>
     </div>
 
     <div class="pillar" style="grid-row:3; background:#eaf3ec; border-color:#9fc4ae">
@@ -62,7 +62,7 @@ body {
     </div>
   </div>
 
-  <div class="foot">三层防护不是并列的模块，而是同一请求链路上的连续动作：先剥离元数据，再校验画面，最后约束输出。同一进程同时托管 dist/ 与 /api/*，树莓派 Pi 5 上以 systemd 常驻。</div>
+  <div class="foot">三层防护不是并列的模块，而是同一请求链路上的连续动作：先剥离元数据，再校验画面，最后约束输出。实时画面走 MJPEG、结构化检出走 WebSocket，与 /api/* 共用同一进程；树莓派 Pi 5 上以 systemd 常驻并开机自启。</div>
 </div>
 
 <style>

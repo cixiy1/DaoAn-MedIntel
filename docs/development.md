@@ -6,7 +6,9 @@
 |---|---|
 | Python | 3.11+（Bookworm 自带 3.11；代码用到联合类型等 3.10+ 语法） |
 | Node | 18+（vite 5 要求） |
-| 包管理 | pnpm（前端）、pip（后端） |
+| Flutter | 3.24+（Dart 3.5+），只做客户端时才需要 |
+| Xcode | 15+，只构建 macOS / iOS 时需要 |
+| 包管理 | pnpm（前端）、pip（后端）、pub（Flutter） |
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
@@ -16,6 +18,9 @@ pnpm build
 python main.py --check      # 确认装配无异常
 python main.py --doctor     # 确认环境齐
 python main.py --dev
+
+# 客户端
+cd mobile && flutter pub get && flutter test
 ```
 
 ---
@@ -27,10 +32,11 @@ python main.py --dev
 | 层 | 文件 | 只做 | 不做 |
 |---|---|---|---|
 | 入口 | `main.py`、`backend/app.py` | 起进程、起前端、开窗口、挂路由 | 业务逻辑 |
-| 编排 | `backend/api.py` | 串模块、转 HTTP、写审计 | 算法实现、SQL |
-| 实现 | `backend/services/*` | 单一能力 | 校验文件、写数据库、决定放行 |
+| 编排 | `backend/api.py`、`backend/live/router.py` | 串模块、转 HTTP、写审计 | 算法实现、SQL |
+| 实时 | `backend/live/pipeline.py` | 线程调度、帧与结果的存取、指标统计 | 解码模型、画图 |
+| 实现 | `backend/services/*`、`backend/live/segmenter.py`、`live/camera_stream.py` | 单一能力 | 校验文件、写数据库、决定放行 |
 
-判断标准很简单：`services/` 里的模块**不应该 import fastapi**。需要拿 `Request` 就说明放错层了。
+判断标准很简单：`services/` 和 `live/segmenter.py` **不应该 import fastapi**。需要拿 `Request` 就说明放错层了。`live/router.py` 是唯一允许碰 HTTP 的实时模块。
 
 ### 模块约定
 
@@ -118,14 +124,33 @@ if (res.llm?.provider === 'template') showOfflineTag()
 
 ---
 
-## 五、改动的常见路径
+## 五、客户端风格
+
+Flutter 客户端在 `mobile/`，一套代码出 Web / macOS / Android / iOS。
+
+- 页面放 `lib/pages/`，一个页面一个文件，用 `Page` 后缀
+- 网络请求统一走 `lib/services/`，页面里不直接 `http.get`
+- 全局状态在 `lib/state/app_state.dart`，用 `ChangeNotifier`，不引 Riverpod/Bloc——状态量还没到需要它的程度
+- 颜色、字号、圆角全从 `lib/theme.dart` 取，页面里不写字面色值
+
+三条现场的硬约定：
+
+**地址不能写死。** 优先级 `--dart-define=API_BASE_URL` > `Uri.base.host` > `127.0.0.1:8000`。加新的后端地址前先想清楚原生端怎么拿到它。
+
+**等待态不要用 `pumpAndSettle`。** 等待页有循环动画，`pumpAndSettle` 永远不会返回，测试会超时。用 `pump(Duration(...))` 推进固定时长。
+
+**失败要能重试。** 拍摄接口传给页面的是 `Future<CaptureResult> Function()` 而不是 `Future`，失败后点重试能重新发起，不用返回上一页重进。
+
+---
+
+## 六、改动的常见路径
 
 ### 加一个接口
 
-1. `api.py` 的 `create_router()` 里加 `@router.get(...)`，**必须挂在 `router` 上**
+1. 离线接口加在 `api.py` 的 `create_router()`，实时接口加在 `live/router.py`，**必须挂在 `router` 上**
 2. 挂在 `app` 上会绕过鉴权与限流
 3. 更新 `docs/api.md`
-4. `src/api/` 加对应封装
+4. `src/api/` 或 `mobile/lib/services/api_client.dart` 加对应封装
 
 ### 改阈值
 
@@ -151,7 +176,7 @@ if (res.llm?.provider === 'template') showOfflineTag()
 
 ---
 
-## 六、提交规范
+## 七、提交规范
 
 Conventional Commits，正文中文，说明「为什么」而不是「改了什么」。
 
@@ -186,7 +211,7 @@ feat(vision): 用可解释基线替换固定 mock，ONNX 权重放进去即接�
 
 ---
 
-## 七、提交前检查
+## 八、提交前检查
 
 ```bash
 python scripts/selftest.py        # 必须 29/29
@@ -204,7 +229,7 @@ git diff --cached | grep -iE "sk-[a-z0-9]{20,}|api[_-]?key\s*=\s*['\"][^'\"]{10,
 
 ---
 
-## 八、调试
+## 九、调试
 
 | 现象 | 从哪看 |
 |---|---|

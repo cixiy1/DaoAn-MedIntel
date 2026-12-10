@@ -1,0 +1,14 @@
+# 训练用依赖：只在开发机装，树莓派不装这一份。
+# 树莓派只跑推理（onnxruntime），见 backend/requirements.txt。
+#
+#   python3 -m pip install -r requirements-train.txt
+#
+# Apple Silicon 上用 MPS 加速，torch 2.2 起原生支持；Intel Mac 只能走 CPU，会慢 5–8 倍。
+
+torch>=2.4
+torchvision>=0.19
+ultralytics>=8.3
+onnx>=1.16
+onnxslim>=0.1.34        # ultralytics 导出 ONNX 时默认用它做图简化
+opencv-python-headless>=4.9,<5
+roboflow>=1.1           # scripts/fetch_dataset.py 下载公开数据集用，不训练可不装

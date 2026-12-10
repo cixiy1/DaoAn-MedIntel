@@ -18,7 +18,7 @@ body {
   <div class="chain">
     <div class="node"><div class="nh">① 图像采集</div><div class="nb">picamera2 → rpicam-still → 演示图三级降级；双目按 index 切换</div></div>
     <div class="node"><div class="nh">② 预处理与质量闸</div><div class="nb">四重格式校验 + EXIF 剥离；短边 / 过暗 / 过曝 / 非叶片 / 模糊五类判据</div></div>
-    <div class="node"><div class="nh">③ 视觉识别</div><div class="nb">heuristic-v1 基线（ExG 分割 + 病斑着色 + 形态判别）；ONNX 权重可替换</div></div>
+    <div class="node"><div class="nh">③ 视觉识别</div><div class="nb">YOLOv8n-seg 分割，4 类实例掩膜；Pi 5 单帧 295ms，输出掩膜、框与置信度</div></div>
     <div class="node"><div class="nh">④ 知识检索</div><div class="nb">按病名检索 5 篇防治规程，返回标题与出处，供回答标注引用</div></div>
     <div class="node"><div class="nh">⑤ 可信建议</div><div class="nb">云端 LLM 主备链生成；命中具体用量即拦截，全挂回落规程原文</div></div>
     <div class="node"><div class="nh">⑥ 落库与反馈</div><div class="nb">SQLite 存诊断记录；审计留痕；返回置信度、引用与风险提示</div></div>

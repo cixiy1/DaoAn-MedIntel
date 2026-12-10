@@ -36,3 +36,11 @@ node_modules/
 
 # Agent 工作区数据（个人记忆与运行态，不入库）
 .workbuddy/
+
+# 训练数据与产物（体积大、含采集图片，按需单独分发）
+datasets/
+runs/
+*.pt
+
+# Roboflow 的 API key，别进仓库
+.roboflow_key

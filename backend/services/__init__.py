@@ -16,6 +16,8 @@ from .guard import GuardService, UploadVerdict
 from .heuristic_vision import HeuristicVision
 from .knowledge import Doc, KnowledgeService, LexicalKnowledge, build_knowledge
 from .llm import ChainLLM, LLMReply, LLMUnavailable, NullLLM, Review, build_llm
+from .llm_profile import LLMProfile, ProfileStore, mask_key
+from .llm_runtime import LLMRuntime
 from .quality import QualityCheck, QualityVerdict
 from .store import Store
 from .vision import MockVision, VisionResult, VisionService, build_vision
@@ -46,6 +48,10 @@ __all__ = [
     "NullLLM",
     "Review",
     "build_llm",
+    "LLMProfile",
+    "ProfileStore",
+    "mask_key",
+    "LLMRuntime",
     "QualityCheck",
     "QualityVerdict",
     "Store",

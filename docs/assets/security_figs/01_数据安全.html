@@ -1,0 +1,123 @@
+<!doctype html><html><head><meta charset='utf-8'><style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  width: 1600px; height: 700px; overflow: hidden;
+  background: #ffffff;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  color: #1c2b22; -webkit-font-smoothing: antialiased;
+}
+.page { width: 1600px; height: 700px; padding: 34px 46px 30px; position: relative; display:flex; flex-direction:column; }
+.hd { display:flex; align-items:flex-end; justify-content:space-between; border-bottom:3px solid #1f5c3a; padding-bottom:14px; }
+.hd-l .kicker { font-size:13px; letter-spacing:3px; color:#4e9a6a; font-weight:600; }
+.hd-l h1 { font-size:34px; font-weight:800; color:#143d28; margin-top:5px; letter-spacing:.5px; }
+.hd-l .sub { font-size:14px; color:#6b7a70; margin-top:8px; }
+.hd-r { text-align:right; font-size:12.5px; color:#8a978f; line-height:1.7; }
+.hd-r b { color:#1f5c3a; font-size:16px; }
+
+/* 横向数据流 */
+.flow { display:flex; align-items:stretch; gap:0; margin-top:26px; }
+.node { flex:1; border:1.5px solid #cddcd2; border-radius:11px; background:#fbfdfb; padding:13px 15px; min-height:104px; }
+.node .nt { font-size:15px; font-weight:700; color:#143d28; display:flex; align-items:center; gap:7px; }
+.node .nt .ic { width:22px; height:22px; border-radius:6px; background:#1f5c3a; color:#fff; font-size:11px; display:flex; align-items:center; justify-content:center; font-weight:700; }
+.node .nb { font-size:12.3px; line-height:1.75; color:#4b5f53; margin-top:7px; }
+.node .nb b { color:#143d28; }
+.node.hl { border-color:#4e9a6a; border-width:2px; background:#f2f8f4; }
+.node.warn { border-color:#d3a94e; background:#fdfaf1; }
+.node.end { border-color:#1f5c3a; background:#1f5c3a; }
+.node.end .nt, .node.end .nb, .node.end .nb b { color:#fff; }
+.node.end .nt .ic { background:#fff; color:#1f5c3a; }
+.arw { flex:0 0 34px; display:flex; align-items:center; justify-content:center; color:#8fb39c; font-size:22px; }
+
+/* 中部：三条机制卡 */
+.cards { display:flex; gap:14px; margin-top:24px; }
+.card { flex:1; border:1px solid #d3e0d8; border-radius:11px; overflow:hidden; background:#fff; }
+.card .ch { background:#eef5f0; border-bottom:1px solid #d3e0d8; padding:10px 15px; font-size:14.5px; font-weight:700; color:#143d28; display:flex; align-items:center; gap:9px; }
+.card .ch .n { background:#1f5c3a; color:#fff; border-radius:5px; font-size:11px; padding:2px 7px; }
+.card .cb { padding:12px 15px 14px; }
+.card .row { display:flex; gap:8px; font-size:12px; line-height:1.72; margin-bottom:7px; }
+.card .row:last-child { margin-bottom:0; }
+.card .row .k { flex:0 0 58px; color:#8a978f; }
+.card .row .v { color:#3b4f43; }
+.card .row .v b { color:#143d28; }
+.code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size:10.8px; color:#4e9a6a; background:#f4f8f5; padding:1px 5px; border-radius:4px; }
+
+/* 底部拦截分支 */
+.exits { margin-top:22px; border:1px dashed #c9d8ce; border-radius:10px; background:#fafcfb; padding:12px 16px; }
+.exits .et { font-size:13px; font-weight:700; color:#1f5c3a; margin-bottom:9px; }
+.exits .eg { display:flex; gap:12px; }
+.exits .ex { flex:1; font-size:11.6px; line-height:1.65; color:#43574b; border-left:3px solid #d3a94e; background:#fdfaf2; padding:7px 10px; border-radius:0 6px 6px 0; }
+.exits .ex .c { display:inline-block; min-width:36px; font-weight:700; color:#8a6a1f; font-family:Menlo,monospace; }
+
+.foot { margin-top:auto; padding-top:14px; border-top:1px solid #e3ebe6; display:flex; justify-content:space-between; align-items:flex-start; gap:30px; }
+.foot .fn { font-size:11.5px; color:#8a978f; line-height:1.7; max-width:1000px; }
+.foot .fn b { color:#5c6f63; }
+.foot .fb { font-size:11px; color:#9aa79f; text-align:right; line-height:1.7; white-space:nowrap; }
+</style></head><body>
+<div class="page">
+  <div class="hd">
+    <div class="hd-l">
+      <div class="kicker">安全防护 · 01 / 03</div>
+      <h1>数据安全：从采集到落库的隐私收窄</h1>
+      <div class="sub">元数据在入口即剥离，诊断记录按账户隔离，留档只存结论不带原图——三步落在同一条写入链路上</div>
+    </div>
+    <div class="hd-r">覆盖接口 <b>/api/diagnose</b><br>存储 <b>SQLite · WAL</b></div>
+  </div>
+
+  <div class="flow">
+    <div class="node"><div class="nt"><span class="ic">1</span>采集入口</div><div class="nb">拍照 <span class="code">/live/capture</span> 或<br>上传 <span class="code">/api/diagnose</span></div></div>
+    <div class="arw">→</div>
+    <div class="node hl"><div class="nt"><span class="ic">2</span>元数据剥离</div><div class="nb"><b>strip_metadata()</b><br>JPEG 删 APP1/Exif 段<br>PNG 删 eXIf 块</div></div>
+    <div class="arw">→</div>
+    <div class="node"><div class="nt"><span class="ic">3</span>识别与诊断</div><div class="nb">YOLOv8n-seg 分割<br>输出类别 / 置信度 / 掩膜</div></div>
+    <div class="arw">→</div>
+    <div class="node hl"><div class="nt"><span class="ic">4</span>账户隔离</div><div class="nb"><b>list_diagnoses(user)</b><br>farmer 仅本人；technician /<br>admin 可跨用户查</div></div>
+    <div class="arw">→</div>
+    <div class="node end"><div class="nt"><span class="ic">5</span>落库</div><div class="nb">diagnoses 表<br>类别 · 置信度 · 结论<br><b>不存原图</b></div></div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="ch"><span class="n">A</span>EXIF 段级剥离</div>
+      <div class="cb">
+        <div class="row"><span class="k">实现</span><span class="v">纯 Python 解析段结构，<b>不装 Pillow</b>；其余字节原样保留</span></div>
+        <div class="row"><span class="k">去除</span><span class="v">GPS 定位 · 设备型号 · 拍摄时间</span></div>
+        <div class="row"><span class="k">标记</span><span class="v"><span class="code">exifFound</span> 区分「真删掉」与「原本没有」</span></div>
+        <div class="row"><span class="k">代码</span><span class="v"><span class="code">guard.py:strip_metadata</span></span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><span class="n">B</span>日志与记录脱敏</div>
+      <div class="cb">
+        <div class="row"><span class="k">留痕</span><span class="v">时间 · 类型 · 主体 · 结果 · 详情 · IP · UA</span></div>
+        <div class="row"><span class="k">不落</span><span class="v">明文手机号 · 精确地块位置</span></div>
+        <div class="row"><span class="k">范围</span><span class="v">诊断 / 限流 / 鉴权 / 拦截全量写入</span></div>
+        <div class="row"><span class="k">代码</span><span class="v"><span class="code">store.py:add_audit</span></span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><span class="n">C</span>存储隔离</div>
+      <div class="cb">
+        <div class="row"><span class="k">原则</span><span class="v">记录只落类别与结论，<b>不带可复用原图</b></span></div>
+        <div class="row"><span class="k">隔离</span><span class="v">JOIN users 按 user_id 过滤，越权返回空结果</span></div>
+        <div class="row"><span class="k">注意</span><span class="v">Web 控制台有真鉴权；实时链路 LIVE_TOKEN 鉴权</span></div>
+        <div class="row"><span class="k">代码</span><span class="v"><span class="code">store.py:list_diagnoses</span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exits">
+    <div class="et">写入链路上的三个截断</div>
+    <div class="eg">
+      <div class="ex"><span class="c">入口</span>四重上传校验先过，异常文件不进剥离与识别</div>
+      <div class="ex"><span class="c">越权</span>他人账户查询返回空结果，不泄露记录存在性</div>
+      <div class="ex"><span class="c">留档</span>本地只有类别与结论，拿不到可复用的原始画面</div>
+      <div class="ex"><span class="c">审计</span>每次写入同步落 audit_logs，安全中心可查</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="fn"><b>口径说明：</b>截图里的「日志脱敏 / 存储隔离」在代码中对应记录字段最小化与按账户过滤；本地留档不含原图，EXIF 剥离发生在识别之前。</div>
+    <div class="fb">稻安智医 · A-204<br>backend/services/guard.py · store.py</div>
+  </div>
+</div>
+</body></html>

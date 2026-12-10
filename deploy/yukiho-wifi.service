@@ -1,0 +1,16 @@
+[Unit]
+Description=DaoAn - keep Wi-Fi associated to Yukiho (retry loop)
+After=NetworkManager.service
+Wants=NetworkManager.service
+# NetworkManager 自己会先试一次，这里只负责保底重试，不占用开机关键路径
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/yukiho-wifi-connect.sh
+Restart=always
+RestartSec=5
+# 脚本内部已是死循环，正常不会退出；退出即视为异常，由 Restart 接管
+
+[Install]
+WantedBy=multi-user.target

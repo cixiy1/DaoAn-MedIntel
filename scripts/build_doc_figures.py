@@ -32,7 +32,7 @@ body {
 FIG1 = """
 <div class="canvas">
   <div class="title">总体架构与安全分层</div>
-  <div class="subtitle">前端 Vue 3 / Element Plus 经 HTTP 调用 FastAPI；后端按「接入—业务—模型—数据」组织，三层防护横贯同一请求链路</div>
+  <div class="subtitle">浏览器与 Flutter 客户端经 HTTP / WebSocket 调用 FastAPI；后端按「接入—业务—模型—数据」组织，三层防护横贯同一请求链路</div>
   <div class="rule"></div>
 
   <div class="grid">
@@ -42,7 +42,7 @@ FIG1 = """
     </div>
     <div class="band" style="grid-row:2; background:#f6f9f7; border-color:#d3e0d8">
       <div class="tag" style="background:#4e9a6a">前端</div>
-      <div class="txt">图像诊断（上传 / 拍照）· 农业问答 · 历史记录 · 安全中心</div>
+      <div class="txt">图像诊断（上传 / 拍照）· 实时画面与快门 · 农业问答 · 历史记录 · 安全中心</div>
     </div>
     <div class="band" style="grid-row:3; background:#eef5f0; border-color:#9fc4ae; border-width:2px">
       <div class="tag" style="background:#1f5c3a">接入与安全</div>
@@ -54,18 +54,18 @@ FIG1 = """
     </div>
     <div class="band" style="grid-row:4; background:#f7faf8; border-color:#d3e0d8">
       <div class="tag" style="background:#4e9a6a">业务编排</div>
-      <div class="txt">诊断链路 · 拍照即诊断 · 知识问答 · 历史查询（RBAC）· 安全概览</div>
+      <div class="txt">诊断链路 · 实时推流 720p/20fps · 快门抓拍 · 知识问答 · 历史查询（RBAC）· 安全概览</div>
     </div>
     <div class="band" style="grid-row:5; background:#f7faf8; border-color:#d3e0d8">
       <div class="tag" style="background:#4e9a6a">模型层</div>
       <div class="txt">
-        本地视觉基线 <b>heuristic-v1</b>（ONNX 权重接入位就绪）　|　
-        云端 <b>qwen-plus → deepseek</b> 主备降级　|　<b>VLM</b> 灰区复核 0.40–0.60
+        本地 <b>YOLOv8n-seg</b> 分割（4 类 · Mask mAP50 0.7732 · Pi 5 单帧 295ms）　|　
+        云端 <b>LLM 主备降级</b>（OpenAI 兼容）　|　<b>VLM</b> 灰区复核 0.40–0.60
       </div>
     </div>
     <div class="band" style="grid-row:6; background:#f4f7f4; border-color:#cfdcd3">
       <div class="tag" style="background:#6b7a70">数据</div>
-      <div class="txt">SQLite WAL（诊断 / 用户 / 审计）· 知识库 Markdown 5 篇规程 · 临时目录隔离</div>
+      <div class="txt">SQLite WAL（诊断 / 用户 / 审计）· 知识库 5 篇规程 · 分割权重 rice_seg.onnx（13MB）</div>
     </div>
 
     <div class="pillar" style="grid-row:3; background:#eaf3ec; border-color:#9fc4ae">
@@ -82,7 +82,7 @@ FIG1 = """
     </div>
   </div>
 
-  <div class="foot">三层防护不是并列的模块，而是同一请求链路上的连续动作：先剥离元数据，再校验画面，最后约束输出。同一进程同时托管 dist/ 与 /api/*，树莓派 Pi 5 上以 systemd 常驻。</div>
+  <div class="foot">三层防护不是并列的模块，而是同一请求链路上的连续动作：先剥离元数据，再校验画面，最后约束输出。实时画面走 MJPEG、结构化检出走 WebSocket，与 /api/* 共用同一进程；树莓派 Pi 5 上以 systemd 常驻并开机自启。</div>
 </div>
 
 <style>
@@ -132,7 +132,7 @@ FIG2 = """
     <div class="step" style="border-color:#9fc4ae; background:#f0f7f2">
       <div class="no">05</div>
       <div class="st">回归复测</div>
-      <div class="sd">scripts/security_demo.py<br>10 条用例一条命令重跑<br>29 项自测随提交执行</div>
+      <div class="sd">scripts/security_demo.py<br>10 条用例一条命令重跑<br>29 项自测 + 11 项客户端测试</div>
     </div>
   </div>
 
@@ -166,7 +166,7 @@ FIG3 = """
   <div class="chain">
     <div class="node"><div class="nh">① 图像采集</div><div class="nb">picamera2 → rpicam-still → 演示图三级降级；双目按 index 切换</div></div>
     <div class="node"><div class="nh">② 预处理与质量闸</div><div class="nb">四重格式校验 + EXIF 剥离；短边 / 过暗 / 过曝 / 非叶片 / 模糊五类判据</div></div>
-    <div class="node"><div class="nh">③ 视觉识别</div><div class="nb">heuristic-v1 基线（ExG 分割 + 病斑着色 + 形态判别）；ONNX 权重可替换</div></div>
+    <div class="node"><div class="nh">③ 视觉识别</div><div class="nb">YOLOv8n-seg 分割，4 类实例掩膜；Pi 5 单帧 295ms，输出掩膜、框与置信度</div></div>
     <div class="node"><div class="nh">④ 知识检索</div><div class="nb">按病名检索 5 篇防治规程，返回标题与出处，供回答标注引用</div></div>
     <div class="node"><div class="nh">⑤ 可信建议</div><div class="nb">云端 LLM 主备链生成；命中具体用量即拦截，全挂回落规程原文</div></div>
     <div class="node"><div class="nh">⑥ 落库与反馈</div><div class="nb">SQLite 存诊断记录；审计留痕；返回置信度、引用与风险提示</div></div>
@@ -215,7 +215,7 @@ FIG4 = """
     <div class="fa">→</div>
     <div class="fb"><b>质量闸</b><span>短边 · 亮度 · 高光<br>叶片占比 · 模糊</span></div>
     <div class="fa">→</div>
-    <div class="fb" style="border-color:#9fc4ae; background:#f0f7f2"><b>识别与生成</b><span>基线 / ONNX<br>云端主备 + 复核</span></div>
+    <div class="fb" style="border-color:#9fc4ae; background:#f0f7f2"><b>识别与生成</b><span>分割 / 云端<br>主备 + 复核</span></div>
     <div class="fa">→</div>
     <div class="fv" style="flex:0 0 74px; background:#1f5c3a; color:#fff; border-color:#1f5c3a; line-height:1.45">响应<br>与审计</div>
   </div>

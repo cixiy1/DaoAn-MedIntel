@@ -29,6 +29,9 @@ onnxruntime>=1.17
 # Debian 的 scipy 1.10 也要求 numpy<1.27，同一条约束一并满足。
 numpy>=1.26,<2
 pillow>=10.0                 # 解码 / 缩放 / RGB 转换
+# 实时链路用：缩放、JPEG 编码、掩膜轮廓提取、画框
+# 用 headless 版，树莓派上没有 X11 也能装；GUI 功能本就用不到
+opencv-python-headless>=4.9,<5
 
 # ---- 后续接入云端 LLM 时启用 ----
 # requests>=2.31             # 调用 Qwen / DeepSeek，Pi 不建议本地托管大模型

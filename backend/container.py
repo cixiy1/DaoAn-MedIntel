@@ -11,16 +11,14 @@ from dataclasses import dataclass
 from .config import Settings, load_settings
 from .services import (
     CameraService,
-    ChainLLM,
     GuardService,
     KnowledgeService,
-    NullLLM,
+    LLMRuntime,
     QualityCheck,
     Store,
     VisionService,
     build_camera,
     build_knowledge,
-    build_llm,
     build_vision,
 )
 
@@ -34,7 +32,7 @@ class Container:
     camera: CameraService
     quality: QualityCheck
     knowledge: KnowledgeService
-    llm: ChainLLM | NullLLM
+    llm: LLMRuntime
     store: Store
     guard: GuardService
 
@@ -70,7 +68,7 @@ def build_container(settings: Settings | None = None) -> Container:
         ),
         quality=QualityCheck(),
         knowledge=build_knowledge(),
-        llm=build_llm(settings),
+        llm=LLMRuntime(settings),
         store=Store(settings.db_path),
         guard=GuardService(
             allowed_ext=settings.allowed_ext,

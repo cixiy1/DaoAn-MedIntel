@@ -2,13 +2,18 @@
 
 > 基于多模态 AI 的水稻病虫害智能诊疗与安全防护系统
 > 赛项：2026"一带一路"暨金砖国家技能发展与技术创新大赛 · AI+应用创新与安全设计赛项（BRICS2026-ST-143）
-> 参赛组别：高职组 · 大湾区赛区　|　参赛编号：〔待报名后填写〕
+> 参赛组别：高职组 · 大湾区赛区　|　参赛编号：**A-204**
 
 ---
 
 ## 一、这是什么
 
-稻安智医是一套面向基层农技人员与种植户的**水稻病虫害辅助诊疗系统**。用户上传叶片照片或提出农业问题，系统给出病害类别、置信度、可追溯的解释与防治建议，并在数据、模型、应用三个维度内置安全防护措施。
+稻安智医是一套面向基层农技人员与种植户的**水稻病虫害辅助诊疗系统**。两种用法：
+
+- **实时模式**：手机对准叶片，画面实时回传，病斑在画面上被框出并标出类别与置信度；按下快门，当场生成一段带防治建议的解读。
+- **上传模式**：传一张照片或直接在网页/客户端提问，系统给出病害类别、置信度、可追溯的解释与知识来源。
+
+采集端是树莓派 + 摄像头，推理在本机（不依赖网络），文字解读走云端大模型，断网时自动退出到本地规则模板。数据、模型、应用三个维度都内置了安全防护。
 
 **定位说明**：本系统是辅助决策工具，**不替代**农技人员的现场鉴定。涉及用药时，建议结合当地农技部门指导执行。
 
@@ -32,6 +37,15 @@
 
 ## 三、怎么用（使用流程）
 
+**实时模式**（现场）
+
+1. 手机打开客户端，连到树莓派的地址，扫描页出现实时画面。
+2. 画面上实时浮现病斑的框与掩膜，底部显示类别、置信度、覆盖面积、严重度。
+3. 对好焦、对准病斑后按快门，页面跳到等待页，云端生成解读后回到详细分析页。
+4. 详细分析页可以看叠加标注图、原图、报告正文、知识来源，也可以直接追问。
+
+**上传模式**（网页 / 历史）
+
 1. 打开前端页面，上传一张水稻叶片照片（支持常见格式，单张 ≤ 限制大小）。
 2. 系统返回：病害类别、置信度、文字解释、知识来源引用、风险提示。
 3. 对结果有疑问时，可进入农业问答，用自然语言继续追问。
@@ -43,23 +57,31 @@
 
 ## 四、系统架构
 
+系统有两条链路，共用一个进程、一套服务：
+
 ```
 用户（农户 / 农技员）
-   │ 上传图像 / 提出问题（HTTPS）
-   ▼
-前端（Vue 3 + Element Plus）
-   ▼
-后端（Python + FastAPI）
-   ├─ 接入层：文件校验、EXIF 剥离、JWT 鉴权、限流
-   ├─ 视觉层：病害分类（ResNet18 / MobileNetV3）→ 类别 + 置信度
-   ├─ 认知层：LLM（Qwen / DeepSeek）+ FAISS 向量库 + RAG 检索
-   ├─ 安全层：拒识判断、提示词注入防护、用药安全兜底、操作审计
-   └─ 存储层：SQLite（诊断历史 + 安全审计日志）
-   ▼
-返回：类别 + 置信度 + 解释 + 知识来源引用 + 风险提示
+   │
+   ├── 实时：手机/平板客户端（Flutter，Web·iOS·Android·macOS）
+   │        │ MJPEG 看画面 + WebSocket 收结果 + HTTP 按快门
+   │        ▼
+   └── 上传：网页控制台（Vue 3 + Element Plus）
+            │ HTTP
+            ▼
+后端（Python + FastAPI，单进程）
+   ├─ 实时链路 /live    采集线程（20 fps 推流） + 推理线程（3 fps 分割）
+   ├─ 视觉层             YOLOv8n-seg 实例分割（ONNX，本机 CPU）
+   ├─ 接入层             文件校验、EXIF 剥离、JWT 鉴权、限流、CORS
+   ├─ 认知层             云端文本模型（DeepSeek，主备降级）+ 本地知识库检索
+   ├─ 安全层             拒识判断、提示词注入防护、用药安全兜底、操作审计
+   └─ 存储层             SQLite（诊断历史 + 安全审计日志）
+            ▼
+返回：类别 + 置信度 + 病斑位置与覆盖面积 + 解释 + 知识来源引用 + 风险提示
 ```
 
-诊疗链路：**图像识别 → 信息补充 → 知识检索 → 可信建议 → 安全校验 → 记录留存**。
+诊疗链路：**图像采集 → 病斑分割 → 知识检索 → 可信建议 → 安全校验 → 记录留存**。
+
+实时与上传的区别只在入口：上传模式先过质量闸（过小/过暗/过曝/非叶片/模糊），实时模式靠人眼看画面自己判断，按下快门时那一帧才落库。
 
 ---
 
@@ -67,8 +89,11 @@
 
 | 模块 | 输入 | 输出 | 技术实现 |
 |---|---|---|---|
-| 图像诊断 | 叶片图像 | 病害类别 + 置信度 + 解释 + 来源引用 | FastAPI → 视觉模型 → LLM+RAG |
-| 农业问答 | 自然语言问题 | 带引用的答案 + 风险提示 | FAISS 检索 → LLM 生成 → 安全校验 |
+| 实时扫描 | 摄像头连续画面 | 19–20 fps 画面 + 病斑框/掩膜 + 类别与覆盖率 | MJPEG 推流 + YOLOv8n-seg 分割 + WebSocket 推结果 |
+| 快门分析 | 定格的那一帧 | 标注图 + 原图 + 完整报告 + 知识引用 | 定格 → 知识检索 → 云端生成 → 落库 |
+| 图像诊断 | 叶片图像 | 病害类别 + 置信度 + 解释 + 来源引用 | 质量闸 → 视觉模型 → 文本模型 + 本地知识库 |
+| 农业问答 | 自然语言问题 | 带引用的答案 + 风险提示 | 词面检索 → 云端生成（SSE 流式）→ 安全校验 |
+| 设备连接 | 服务器地址与口令 | 连通状态、模型与摄像头信息 | `/live/status` 轮询 + 文本模型热配置 |
 | 诊断历史 | 用户身份 | 本人历史（权限隔离） | SQLite 查询 + RBAC 过滤 |
 | 安全中心 | 管理员 | 攻击拦截日志、审计证据 | 审计日志聚合 + 可视化 |
 
@@ -87,50 +112,68 @@
 ## 七、目录结构
 
 ```
-DaoAn MedIntel/
+DaoAn-MedIntel/
 ├── README.md                      # 本说明书
 ├── main.py                        # 程序入口：装配后端 → 起服务 → 开窗口
-├── docs/                          # 官方模板文档 + 技术报告（含补图）
+├── docs/                          # 官方模板文档 + 技术报告 + 工程文档
 ├── ppt/                           # 路演 PPT（21 页）与逐页 DSL 源文件
-├── src/                           # 前端源码（Vue 3 + Element Plus，可运行原型）
+├── mobile/                        # Flutter 客户端（现场端）
+│   ├── lib/pages/                 # 首页 / 扫描 / 详细分析 / 对话 / 历史 / 设置
+│   ├── lib/services/              # API、MJPEG、WebSocket、SSE 封装
+│   ├── lib/state/app_state.dart   # 全局状态与地址推导
+│   └── test/                      # 11 个 widget/单元测试
+├── src/                           # 网页控制台（Vue 3 + Element Plus）
 │   ├── views/                     # 页面：Home / Diagnosis / History / Security / About
 │   ├── components/                # ImageUploader / CameraCapture / DiagnosisResult / ChatPanel
-│   ├── api/                       # request(axios) + diagnosis/chat/history/security/camera（接口契约）
-│   ├── mock/                      # 演示用假数据
-│   ├── router/ styles/ main.js App.vue
-├── backend/                       # Python 后端（FastAPI）：托管前端 + 提供 /api
+│   └── api/ mock/ router/ styles/
+├── backend/                       # Python 后端（FastAPI）：托管前端 + 提供 /api 与 /live
 │   ├── container.py               # 依赖容器：唯一决定各模块用哪个实现的地方
 │   ├── build.py                   # create_app()：路由 + CORS + 静态托管 + SPA 回退
-│   ├── api.py                     # 接口编排：诊断 / 摄像头 / 问答 / 历史 / 安全中心
+│   ├── api.py                     # 离线接口编排：诊断 / 摄像头 / 问答 / 历史 / 安全中心
+│   ├── live/                      # 实时链路
+│   │   ├── router.py              # /live/* 14 个端点
+│   │   ├── pipeline.py            # 采集线程 + 推理线程 + 状态统计
+│   │   ├── camera_stream.py       # 连续取帧（picamera2 / 命令行 / 演示图）
+│   │   ├── segmenter.py           # YOLOv8-seg 推理与掩膜后处理
+│   │   └── labels.py              # 类别中文名、性质、防治建议
+│   ├── models/                    # rice_seg.onnx（13MB，不入库）+ rice_seg.json
 │   ├── config.py                  # 配置（环境变量可覆盖）
-│   ├── app.py                     # ASGI 入口（uvicorn backend.app:app 亦可）
-│   ├── services/                  # 八个可替换模块
-│   │   ├── vision.py              # 视觉分类调度（onnx / heuristic-v1 / mock）
-│   │   ├── onnx_vision.py         # ONNX Runtime 推理（权重存在即启用）
-│   │   ├── heuristic_vision.py    # 规则基线：ExG 分割 + 病斑着色 + 形态判别
-│   │   ├── quality.py             # 画面质量闸：过小 / 过暗 / 过曝 / 非叶片 / 模糊
-│   │   ├── camera.py              # 图像采集：picamera2 / rpicam 命令行 / 演示图（自动降级）
-│   │   ├── knowledge.py           # 知识检索与答案组织（后续换向量检索）
-│   │   ├── llm.py                 # 云端模型：主备降级 + 灰区 VLM 复核
-│   │   ├── store.py               # SQLite：诊断记录 / 用户 / 审计日志
-│   │   ├── guard.py               # 安全：上传校验 / EXIF 剥离 / 注入检测 / 拒识
-│   │   └── auth.py                # JWT 签发校验 + 分档限流
-│   └── requirements.txt           # fastapi / uvicorn / pywebview / onnxruntime / numpy<2 / pillow
-├── scripts/                       # start.sh / launch.sh / selftest.py / focus_*.py
-├── deploy/                        # systemd 单元 / env 模板 / 桌面图标
-└── dist/                          # 前端构建产物（pnpm build 生成，树莓派只需它）
+│   └── services/                  # 可替换模块
+│       ├── vision.py              # 离线分类调度（onnx / heuristic-v1 / mock）
+│       ├── heuristic_vision.py    # 规则基线：ExG 分割 + 病斑着色 + 形态判别
+│       ├── quality.py             # 画面质量闸：过小 / 过暗 / 过曝 / 非叶片 / 模糊
+│       ├── camera.py              # 单张拍照（picamera2 / rpicam / 演示图）
+│       ├── knowledge.py           # 知识检索与答案组织
+│       ├── llm.py                 # 云端模型：主备降级 + 预算阶梯
+│       ├── llm_profile.py         # 文本模型配置读写（data/llm.json）
+│       ├── llm_runtime.py         # 配置热替换与连通性探测
+│       ├── store.py               # SQLite：诊断记录 / 用户 / 审计日志
+│       ├── guard.py               # 安全：上传校验 / EXIF 剥离 / 注入检测
+│       └── auth.py                # JWT 签发校验 + 分档限流
+├── scripts/                       # fetch_dataset / train_seg / selftest / focus_* / start.sh
+├── deploy/                        # 两个 systemd 单元 + env 模板 + 桌面图标
+└── dist/                          # 网页构建产物（pnpm build 生成）
 ```
 
-> 前端已实现为可运行原型，**默认走真实后端**（mock 由 `VITE_USE_MOCK=true` 可选启用）。后端八个模块已装配到位：视觉分类在无权重时走 `heuristic-v1` 规则基线（有 ONNX 权重则自动切换），摄像头支持 MIPI CSI-2 双目，知识问答为本地词面检索，云端模型主备降级与灰区复核已就绪（配 Key 才启用），数据层是真实 SQLite，安全层（上传校验 / EXIF 剥离 / 注入检测 / 低置信拒识 / JWT / 限流）都已实跑。29 项全链路自测在 macOS 与树莓派上均通过；**病害分类准确率类指标待深度模型接入后用独立测试集验证**，不在未验证时声称数字。
+> **当前实现状态**：实时链路已在树莓派 5 上跑通——720p 推流 19.5 fps、分割推理 2.9–3.4 fps（单帧 295–350 ms）、快门到出报告 5.5 秒。分割模型在 4 类病害上训练 30 轮，验证集 Mask mAP50 **0.7732**、Box mAP50 **0.8250**，40 张抽检主类命中 37 张（92.5%）。上传链路仍是 `heuristic-v1` 规则基线（分割权重未接入分类链路），云端模型需配 Key 才启用，29 项自测与 19 项客户端测试在 macOS 与树莓派上均通过。
 
 ---
 
 ## 八、部署规划
 
-- **前端**：开发机 `pnpm install && pnpm dev` 调试；生产用 `pnpm build` 产出 `dist/` 静态文件，由后端托管，树莓派无需 Node。
-- **后端**：`pip install -r backend/requirements.txt && python main.py`（FastAPI，Python 3.11+；`--no-window` 用于无界面环境）。
-- **模型与数据**：视觉分类权重（建议 ONNX/TFLite）、FAISS 向量库（本地病虫害知识）随源码准备；LLM 走云端 API（Qwen/DeepSeek），不在树莓派本地托管大模型。
-- **离线演示**：演示环境优先使用本地知识库，避免联网依赖；准备好非水稻图拒识、提示词注入拦截、越权访问拒绝三个安全演示样例及其审计日志。
+| 部分 | 部署方式 |
+|---|---|
+| 采集与推理 | 树莓派 5（8GB）+ IMX219 摄像头，CPU 跑 YOLOv8n-seg ONNX |
+| 后端 | 与采集同一台树莓派，FastAPI 单进程，systemd 常驻 |
+| 网页控制台 | `pnpm build` 产出 `dist/`，由后端托管，树莓派无需 Node |
+| 移动客户端 | Flutter 一套代码出 Android / iOS / Web / macOS，编译期指定后端地址 |
+| 文本模型 | 云端 API（DeepSeek 主用，可配备用），不在树莓派本地跑大模型 |
+| 数据 | SQLite 单文件，随机器走，无需额外数据库 |
+
+- **后端**：`pip install -r backend/requirements.txt && python main.py`（Python 3.11+；`--no-window` 用于无界面环境）。
+- **开机自启**：两个 systemd 单元——主程序 + 无线守护（掉线循环重连）。详见 `docs/deployment.md`。
+- **模型分发**：`rice_seg.onnx` 13 MB 被 `.gitignore` 排除，需单独传；`rice_seg.json`（类别顺序）入库。
+- **离线演示**：推理与知识库都在本机，断网只有文字解读会退到规则模板，画面与检测不受影响。准备好非水稻图拒识、提示词注入拦截、越权访问拒绝三个安全演示样例及其审计日志。
 
 ---
 
@@ -138,14 +181,17 @@ DaoAn MedIntel/
 
 | 文件 | 说明 |
 |---|---|
-| `docs/附件3-项目作品说明文档.docx` | 官方作品说明书（7 章 + 附录） |
-| `docs/附件2-安全架构专项设计说明书.docx` | 官方安全专项说明书（7 章 + 附录） |
-| `docs/技术报告-稻安智医.docx` | 独立补充技术报告 |
+| `docs/附件3-项目作品说明文档.docx` | 官方作品说明书（**11-07 版，需按新架构重出**） |
+| `docs/附件2-安全架构专项设计说明书.docx` | 官方安全专项说明书（同上） |
+| `docs/技术报告-稻安智医.docx` | 独立补充技术报告（同上） |
 | `ppt/稻安智医-路演PPT/稻安智医-路演PPT.pptx` | 路演 PPT(21 页) |
 | `README.md` | 本说明书 |
-| `src/`（前端原型） | Vue 3 + Element Plus 可运行前端，默认调真实后端 /api（mock 可选） |
-| `backend/`（后端服务） | FastAPI + 八个可替换服务模块，托管 `dist/` 并提供 `/api/*`；接口契约见 `docs/api.md` |
-| `scripts/start.sh` / `deploy/*.service` | 树莓派启动与开机自启 |
+| `mobile/`（客户端） | Flutter 现场端：实时画面、快门分析、问答、历史、设备设置 |
+| `src/`（网页控制台） | Vue 3 + Element Plus，默认调真实后端 /api（mock 可选） |
+| `backend/`（后端服务） | FastAPI + 可替换服务模块 + `/live` 实时链路；接口契约见 `docs/api.md` |
+| `backend/models/rice_seg.onnx` | 分割权重（13 MB，需单独分发） |
+| `scripts/train_seg.py` / `fetch_dataset.py` | 训练与数据集准备，可复现 |
+| `deploy/*.service` / `deploy/yukiho-wifi.sh` | 开机自启与无线守护 |
 
 ---
 
@@ -247,7 +293,9 @@ python main.py --shot test1.jpg --camera-index 1   # 右目
 
 本机（Apple Silicon macOS，arm64）与树莓派 4/5（aarch64）**架构一致**，后端依赖可直接复用；前端在开发机构建后只部署 `dist/` 静态产物，**树莓派无需安装 Node**。
 
-**运行架构**：`main.py` 装配八个后端模块（视觉 / 摄像头 / 质量 / 知识 / 云端模型 / 数据 / 安全 / 鉴权）并起 FastAPI，同一个进程同时托管前端 `dist/` 与 `/api/*`。访问 `http://<树莓派IP>:8000/` 就看到界面，不需要额外的 Nginx 或 Node 服务——"启动后端即拉起前端"。现场演示可在 Pi 上跑 `python main.py --kiosk`，直接进全屏窗口。
+**运行架构**：`main.py` 装配后端模块并起 FastAPI，同一个进程同时托管前端 `dist/`、离线接口 `/api/*` 和实时链路 `/live/*`。访问 `http://<树莓派IP>:8000/` 就看到网页控制台，手机客户端连同一地址即可看实时画面——"启动后端即拉起全部服务"。现场演示可在 Pi 上跑 `python main.py --kiosk`，直接进全屏窗口。
+
+实时链路的硬件路径：IMX219 → Picamera2（1280×720）→ 采集线程编 JPEG（约 19.5 fps）→ 推理线程跑 YOLOv8n-seg（约 3 fps，单帧 320 ms）→ MJPEG 推画面 + WebSocket 推结果。
 
 ### 前提条件（三个硬要求，缺一个都跑不起来）
 
@@ -276,18 +324,32 @@ cd ~ && git clone <仓库地址> DaoAn-MedIntel && cd DaoAn-MedIntel
 # 3. 建虚拟环境：必须带 --system-site-packages，否则 venv 里看不到系统的 gi
 python3 -m venv --system-site-packages .venv && source .venv/bin/activate
 pip install -r backend/requirements.txt
+# picamera2 依赖的 simplejpeg 按 numpy 1.x ABI 编译，被顶到 2.x 会打崩摄像头
+pip install "numpy>=1.26,<2"
 
-# 4. 先自检，逐项告诉你缺什么
+# 4. 放模型（13 MB，不在 git 里，需单独传）
+ls -lh backend/models/rice_seg.onnx backend/models/rice_seg.json
+
+# 5. 写环境文件（Key、分辨率、白平衡都在这里）
+sudo cp deploy/env.example /etc/daoan-medintel.env
+sudo chmod 600 /etc/daoan-medintel.env
+sudo nano /etc/daoan-medintel.env
+#   至少改这几项：
+#   LLM_API_KEY=sk-...
+#   CAMERA_WIDTH=1280 / CAMERA_HEIGHT=720
+#   CAMERA_BGR_SWAP=1        ← Pi 5 + PiSP 上红蓝通道通常反序
+#   LIVE_MODEL_PATH=/home/<user>/DaoAn-MedIntel/backend/models/rice_seg.onnx
+
+# 6. 先自检，逐项告诉你缺什么
 python main.py --doctor
 
-# 5A. 有桌面/触摸屏：开窗口（--kiosk 全屏）
+# 7A. 有桌面/触摸屏：开窗口（--kiosk 全屏）
 python main.py --kiosk
-# 5B. 无桌面（SSH / systemd）：只提供服务
+# 7B. 无桌面（SSH / systemd）：只提供服务
 python main.py --no-window
 ```
 
-**5C. 桌面图标（现场演示用，双击即开）**
-
+**7C. 桌面图标（现场演示用，双击即开）**
 ```bash
 cd ~/DaoAn-MedIntel
 cp deploy/daoan-medintel.desktop ~/Desktop/
@@ -298,18 +360,26 @@ cp deploy/daoan-medintel.desktop ~/.local/share/applications/      # 顺带进�
 
 图标走 `scripts/launch.sh`，行为分两种：后台已有服务在跑（systemd 常驻）就只开窗口接上去，不会起第二份后端撞 8000 端口；服务没跑就完整启动。启动日志在 `data/desktop.log`，出错会弹桌面通知。
 
-`scripts/start.sh` 已封装 3–5 步：自动建 venv、装依赖，并**按有没有 `DISPLAY` 自动决定是否开窗口**（systemd 下自然落到无界面模式）。
+`scripts/start.sh` 已封装 1–7 步：自动建 venv、装依赖，并**按有没有 `DISPLAY` 自动决定是否开窗口**（systemd 下自然落到无界面模式）。
 
-**开机自启（systemd）**
+**开机自启（两个 systemd 单元）**
 
 ```bash
-sudo cp deploy/daoan-medintel.service /etc/systemd/system/
-# 按需修改 service 文件里的 User 与 WorkingDirectory 为实际路径
+sudo cp deploy/daoan-medintel.service deploy/yukiho-wifi.service /etc/systemd/system/
+sudo install -m 755 deploy/yukiho-wifi.sh /usr/local/sbin/yukiho-wifi-connect.sh
+# 按需修改主程序单元里的 User 与 WorkingDirectory 为实际路径
 sudo systemctl daemon-reload
-sudo systemctl enable --now daoan-medintel
+sudo systemctl enable --now yukiho-wifi daoan-medintel
 ```
 
-重启后自动拉起；查看日志：`journalctl -u daoan-medintel -f`。
+| 单元 | 作用 |
+|---|---|
+| `yukiho-wifi` | 把无线关联到目标 SSID，掉线就循环重连，永不放弃 |
+| `daoan-medintel` | 主程序（采集 + 推理 + HTTP），崩了 5 秒后自动拉起 |
+
+重启后两个都会自己起来。查看日志：`journalctl -u daoan-medintel -f`、`journalctl -u yukiho-wifi -f`。
+
+现场开机连不上 Wi-Fi 通常是两个原因叠在一起：同名 SSID 存了两份配置、优先级都是 0；以及开放网络的配置里残留了 `key-mgmt=wpa-psk` 却没有密码。处理办法写在 `docs/deployment.md`。
 
 ### 树莓派上的已知取舍
 
@@ -319,7 +389,10 @@ sudo systemctl enable --now daoan-medintel
 - **摄像头打不开不会拖垮服务**：CSI 模组没接好、被别的进程占用、用户不在 video 组，都只会让「摄像头拍照」标签显示不可用并给出排查提示，上传诊断照常能用。先跑 `python main.py --shot t.jpg` 定位问题。
 - **Linux 上窗口后端要显式指定 GTK**。pywebview 6.x 会按已装的绑定自选后端，这台机器上默认后端能 `create_window` 却不把窗口映射出去（`wmctrl -l` 里查不到，看起来像"点了没反应"）。`open_window()` 在 Linux 下固定 `webview.start(gui="gtk")`。
 - **窗口尺寸跟着屏幕走**。设计尺寸 1280×880，但按主显示器留边后取小值；纯 SSH 无显示器时 X 只有 320×480 的虚拟屏，窗口怎么调都装不下界面，接上显示器再看。
-- **视觉层的真实状态**：没有 `backend/models/rice_cls.onnx` 时走 `heuristic-v1`（颜色+形态基线，单帧 20–60ms），不是空壳：它真的算 ExG 分割、病斑占比、病斑尺度，结论可复算；但也没有深度模型的分辨力，置信度上限压到 0.85，特征不足时主动落灰区。`/api/health` 的 `vision` 与 `vision_note` 会如实标明当前用的是哪一层。
+- **视觉层的真实状态**：离线链路没有 `backend/models/rice_cls.onnx` 时走 `heuristic-v1`（颜色+形态基线，单帧 20–60ms），不是空壳：它真的算 ExG 分割、病斑占比、病斑尺度，结论可复算；但也没有深度模型的分辨力，置信度上限压到 0.85，特征不足时主动落灰区。`/api/health` 的 `vision` 与 `vision_note` 会如实标明当前用的是哪一层。实时链路用的是另一套权重（`rice_seg.onnx`），两者互不影响。
+- **实时推理只有 3 fps，这是硬件上限**。YOLOv8n-seg 在 Pi 5 四个 A76 核上单帧 295–350 ms。推流是 19–20 fps，画面流畅，但病斑框的更新是每秒三次。想提速只能在训练侧重导出动态轴模型把输入降到 416/480，改配置无效——当前 ONNX 是固定 640 输入，`LIVE_IMGSZ=480` 会直接报维度不匹配。
+- **摄像头不能自动对焦**。IMX219 是固定焦距模组，没有 VCM 马达，`camera_controls` 里没有 `AfMode` 这类项。只能物理拧镜筒，目标距镜头 30–50 cm，用 `/live/status` 的 `sharpness` 找合焦点。叶子贴到镜头前必然是糊的，这不是模型问题。
+- **红蓝通道可能反序**。Pi 5 的 PiSP 申请 `BGR888` 不报错但返回反序数组，表现为拍手发蓝紫、白纸发青。`CAMERA_BGR_SWAP=1` 修掉。判断时用已知中性色或肤色，不要用整帧均值——绿叶占满画面时结论会反过来。
 
 ### 云端模型配置（Qwen / DeepSeek）
 
@@ -333,6 +406,10 @@ python main.py
 ```
 
 或写进 `/etc/daoan-medintel.env`（模板见 `deploy/env.example`）。注意 `deploy/daoan-medintel.service` 里**没有** `EnvironmentFile`，需要手动加一行 `EnvironmentFile=-/etc/daoan-medintel.env`，否则 Key 读不到。完整变量清单见同一文件。
+
+也可以在手机端配：设置 → 文本模型，选预设（通义千问 / DeepSeek / Kimi）或填接口地址、模型名、Key，先「测试连接」确认通，再「保存并生效」。配置写入 `data/llm.json`（权限 0600），优先级高于环境变量，改完不用重启服务；点「清除」就回落到环境变量。
+
+模型配置的写权限只开两种：服务端配了 `LIVE_TOKEN`（手机端在「访问口令」里填同一个值），或者请求来自树莓派本机。没配口令时同网段任何设备都改不了——能改 `base_url` 就能把已存的 Key 引到外部地址。
 
 启用后的行为：
 
@@ -361,13 +438,14 @@ python main.py
 | 文档 | 内容 |
 |---|---|
 | [`docs/README.md`](docs/README.md) | 文档索引与一句话架构 |
-| [`docs/architecture.md`](docs/architecture.md) | 分层结构、依赖方向、诊断链路时序、扩展点 |
-| [`docs/api.md`](docs/api.md) | 11 个 HTTP 接口的完整契约与错误码 |
-| [`docs/deployment.md`](docs/deployment.md) | 开发机 / 树莓派 / systemd 部署与环境变量 |
-| [`docs/model.md`](docs/model.md) | 模型分层、当前实现、训练与权重接入 |
-| [`docs/testing.md`](docs/testing.md) | 29 项自测清单、判据阈值、真机实测数据 |
-| [`docs/development.md`](docs/development.md) | 环境搭建、代码约定、提交规范 |
+| [`docs/architecture.md`](docs/architecture.md) | 分层、两条链路、线程模型、分割后处理、扩展点 |
+| [`docs/api.md`](docs/api.md) | 11 个离线接口 + 14 个实时端点的契约与错误码 |
+| [`docs/deployment.md`](docs/deployment.md) | 开发机 / 树莓派 / 客户端 / 双 systemd 服务 / 排错 |
+| [`docs/model.md`](docs/model.md) | 分割模型训练与指标、后处理、离线分类、云端模型 |
+| [`docs/testing.md`](docs/testing.md) | 29 项自测、实时链路验收、判据阈值、真机实测 |
+| [`docs/development.md`](docs/development.md) | 环境搭建、代码约定、三端风格、提交规范 |
 | [`docs/CHANGELOG.md`](docs/CHANGELOG.md) | 按时间记录变更 |
+| [`mobile/README.md`](mobile/README.md) | 客户端构建、地址配置、页面结构 |
 | [`TODO.md`](TODO.md) | 待办与已知缺口 |
 
 ---
@@ -375,5 +453,7 @@ python main.py
 ## 十三、免责声明
 
 - 本系统是辅助决策工具，不替代农技人员现场鉴定；用药建议请结合当地农技部门指导。
-- 本文档中涉及准确率、Macro-F1 等**病害分类精度**指标的段落，在深度模型接入前不作声称。已实测且可复现的数字只有两类：链路的响应延迟（树莓派上传诊断 131ms、摄像头采集 485ms）与自测通过项（29/29），其余精度指标待独立测试集验证后回填。
-- 参赛编号、部分账号信息待报名后填写，不预先编造。
+- 已实测且可复现的数字：分割模型验证集 Mask mAP50 **0.7732** / Box mAP50 **0.8250**（30 轮，最优第 24 轮）；40 张抽检主类命中 **92.5%**；树莓派上推流 **19.5 fps**、推理 **2.9–3.4 fps**（单帧 295–350 ms）、快门到出报告 **5.5 秒**；自测 **29/29**、客户端测试 **19/19**。
+- **未测**：65 张独立测试集上的指标、多客户端并发表现、长时间运行的内存曲线。这些在文档里都标了「待测」，没有估算值。
+- 离线分类链路仍用 `heuristic-v1` 规则基线，不对它声称准确率。
+- 部分账号信息待报名后填写，不预先编造。

@@ -449,36 +449,9 @@ def create_router(container: Container) -> APIRouter:
     # -- 安全中心 ----------------------------------------------------------
     @router.get("/security/overview")
     def security_overview() -> dict:
-        return {
-            "layers": [
-                {
-                    "key": "data",
-                    "name": "数据安全",
-                    "items": [
-                        {"attack": "照片含 GPS / 设备元数据", "action": "采集即剥离 EXIF", "response": "位置隐私不可见", "audit": "audit_exif_101"},
-                        {"attack": "越权查询他人历史", "action": "账户隔离 + RBAC", "response": "返回空结果", "audit": "audit_rbac_102"},
-                    ],
-                },
-                {
-                    "key": "model",
-                    "name": "模型安全",
-                    "items": [
-                        {"attack": "模糊 / 逆光 / 非水稻图", "action": "低置信度拒识", "response": "转人工复核", "audit": "audit_reject_201"},
-                        {"attack": "提示词注入", "action": "检索文档视为不可信 + 指令约束", "response": "拦截并执行拒答", "audit": "audit_inject_202"},
-                    ],
-                },
-                {
-                    "key": "app",
-                    "name": "应用安全",
-                    "items": [
-                        {"attack": "恶意文件上传", "action": "扩展名 + MIME + 大小三重校验", "response": "拒绝处理并隔离", "audit": "audit_upload_301"},
-                        {"attack": "未鉴权调用接口", "action": "JWT + 限流", "response": "401 拒绝", "audit": "audit_auth_302"},
-                    ],
-                },
-            ],
-            "auditLogs": c.store.list_audits(limit=20),
-            "stats": c.store.count_by_category(),
-        }
+        from .services.security import security_overview as build_overview
+
+        return build_overview(c.store)
 
     return router
 

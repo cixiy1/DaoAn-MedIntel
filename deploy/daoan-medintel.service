@@ -1,8 +1,17 @@
 [Unit]
 Description=稻安智医 (DaoAn MedIntel) 服务
 Documentation=https://github.com/cixiy1/DaoAn-MedIntel
-After=network-online.target
-Wants=network-online.target
+After=network-online.target yukiho-wifi.service
+Wants=network-online.target yukiho-wifi.service
+# 关掉启动频率限制：掉电重启后不会因为「短时间内重启太多次」被 systemd 判死
+StartLimitIntervalSec=0
+# yukiho-wifi.service 只负责把无线关联到目标 SSID 并循环重试，
+# 与服务的启动顺序解耦：它连不上时本服务照样起，只是先没有外网。
+# 手机客户端在这台机器上取画面与结果：
+#   http://<树莓派IP>:8000/live/stream   MJPEG 画面
+#   ws://<树莓派IP>:8000/live/ws         实时检测结果
+#   POST /live/capture                   拍一张做详细分析
+# 权重放 backend/models/rice_seg.onnx，与 rice_seg.json 同目录；缺了会回落 mock。
 
 [Service]
 Type=simple
@@ -19,7 +28,9 @@ Environment=HEADLESS=1
 Environment=PYTHONUNBUFFERED=1
 # CSI 摄像头设备在 video 组，不补组拍照会报权限错误
 SupplementaryGroups=video
-Restart=on-failure
+# 崩了就一直拉起来；配合 StartLimitIntervalSec=0 关掉启动频率限制，
+# 掉电重启后不会因为「短时间内重启太多次」被 systemd 判死
+Restart=always
 RestartSec=5
 # 优雅退出（--no-window 走完整回收流程），留足余量
 TimeoutStopSec=20

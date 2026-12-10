@@ -1,0 +1,123 @@
+<!doctype html><html><head><meta charset='utf-8'><style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  width: 1600px; height: 700px; overflow: hidden;
+  background: #ffffff;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  color: #1c2b22; -webkit-font-smoothing: antialiased;
+}
+.page { width: 1600px; height: 700px; padding: 34px 46px 30px; position: relative; display:flex; flex-direction:column; }
+.hd { display:flex; align-items:flex-end; justify-content:space-between; border-bottom:3px solid #1f5c3a; padding-bottom:14px; }
+.hd-l .kicker { font-size:13px; letter-spacing:3px; color:#4e9a6a; font-weight:600; }
+.hd-l h1 { font-size:34px; font-weight:800; color:#143d28; margin-top:5px; letter-spacing:.5px; }
+.hd-l .sub { font-size:14px; color:#6b7a70; margin-top:8px; }
+.hd-r { text-align:right; font-size:12.5px; color:#8a978f; line-height:1.7; }
+.hd-r b { color:#1f5c3a; font-size:16px; }
+
+/* 横向数据流 */
+.flow { display:flex; align-items:stretch; gap:0; margin-top:26px; }
+.node { flex:1; border:1.5px solid #cddcd2; border-radius:11px; background:#fbfdfb; padding:13px 15px; min-height:104px; }
+.node .nt { font-size:15px; font-weight:700; color:#143d28; display:flex; align-items:center; gap:7px; }
+.node .nt .ic { width:22px; height:22px; border-radius:6px; background:#1f5c3a; color:#fff; font-size:11px; display:flex; align-items:center; justify-content:center; font-weight:700; }
+.node .nb { font-size:12.3px; line-height:1.75; color:#4b5f53; margin-top:7px; }
+.node .nb b { color:#143d28; }
+.node.hl { border-color:#4e9a6a; border-width:2px; background:#f2f8f4; }
+.node.warn { border-color:#d3a94e; background:#fdfaf1; }
+.node.end { border-color:#1f5c3a; background:#1f5c3a; }
+.node.end .nt, .node.end .nb, .node.end .nb b { color:#fff; }
+.node.end .nt .ic { background:#fff; color:#1f5c3a; }
+.arw { flex:0 0 34px; display:flex; align-items:center; justify-content:center; color:#8fb39c; font-size:22px; }
+
+/* 中部：三条机制卡 */
+.cards { display:flex; gap:14px; margin-top:24px; }
+.card { flex:1; border:1px solid #d3e0d8; border-radius:11px; overflow:hidden; background:#fff; }
+.card .ch { background:#eef5f0; border-bottom:1px solid #d3e0d8; padding:10px 15px; font-size:14.5px; font-weight:700; color:#143d28; display:flex; align-items:center; gap:9px; }
+.card .ch .n { background:#1f5c3a; color:#fff; border-radius:5px; font-size:11px; padding:2px 7px; }
+.card .cb { padding:12px 15px 14px; }
+.card .row { display:flex; gap:8px; font-size:12px; line-height:1.72; margin-bottom:7px; }
+.card .row:last-child { margin-bottom:0; }
+.card .row .k { flex:0 0 58px; color:#8a978f; }
+.card .row .v { color:#3b4f43; }
+.card .row .v b { color:#143d28; }
+.code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size:10.8px; color:#4e9a6a; background:#f4f8f5; padding:1px 5px; border-radius:4px; }
+
+/* 底部拦截分支 */
+.exits { margin-top:22px; border:1px dashed #c9d8ce; border-radius:10px; background:#fafcfb; padding:12px 16px; }
+.exits .et { font-size:13px; font-weight:700; color:#1f5c3a; margin-bottom:9px; }
+.exits .eg { display:flex; gap:12px; }
+.exits .ex { flex:1; font-size:11.6px; line-height:1.65; color:#43574b; border-left:3px solid #d3a94e; background:#fdfaf2; padding:7px 10px; border-radius:0 6px 6px 0; }
+.exits .ex .c { display:inline-block; min-width:36px; font-weight:700; color:#8a6a1f; font-family:Menlo,monospace; }
+
+.foot { margin-top:auto; padding-top:14px; border-top:1px solid #e3ebe6; display:flex; justify-content:space-between; align-items:flex-start; gap:30px; }
+.foot .fn { font-size:11.5px; color:#8a978f; line-height:1.7; max-width:1000px; }
+.foot .fn b { color:#5c6f63; }
+.foot .fb { font-size:11px; color:#9aa79f; text-align:right; line-height:1.7; white-space:nowrap; }
+</style></head><body>
+<div class="page">
+  <div class="hd">
+    <div class="hd-l">
+      <div class="kicker">安全防护 · 03 / 03</div>
+      <h1>应用安全：请求链路上的四道闸</h1>
+      <div class="sub">所有 /api/* 共用一条依赖链；限流、鉴权、上传校验、审计依次收窄，每个失败分支都返回可执行提示</div>
+    </div>
+    <div class="hd-r">限流 <b>120/min</b> · 登录 <b>10/min</b><br>鉴权 <b>JWT HS256</b></div>
+  </div>
+
+  <div class="flow">
+    <div class="node"><div class="nt"><span class="ic">1</span>请求</div><div class="nb">浏览器 / Flutter<br>/api/* 与 /live/*</div></div>
+    <div class="arw">→</div>
+    <div class="node hl"><div class="nt"><span class="ic">2</span>限流</div><div class="nb">滑动窗口 120/min<br>登录 10/min<br>超限带 Retry-After</div></div>
+    <div class="arw">→</div>
+    <div class="node hl"><div class="nt"><span class="ic">3</span>鉴权</div><div class="nb">JWT HS256 校验签名与 exp<br>LIVE_TOKEN 校验实时链路<br>可配 AUTH_REQUIRED 强制</div></div>
+    <div class="arw">→</div>
+    <div class="node warn"><div class="nt"><span class="ic">4</span>上传四重校验</div><div class="nb">扩展名 / MIME / 文件头 / 体积（8MB）<br>文件头为准，不信扩展名</div></div>
+    <div class="arw">→</div>
+    <div class="node end"><div class="nt"><span class="ic">5</span>业务 + 审计</div><div class="nb">诊断 / 问答 / 历史<br>成功与拦截均落<br><b>audit_logs</b></div></div>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="ch"><span class="n">A</span>身份与权限</div>
+      <div class="cb">
+        <div class="row"><span class="k">算法</span><span class="v">JWT HS256，<span class="code">hmac.compare_digest</span> 校验签名</span></div>
+        <div class="row"><span class="k">角色</span><span class="v">farmer / technician / admin，按角色开放功能与数据范围</span></div>
+        <div class="row"><span class="k">配置</span><span class="v">改模型配置要求管理员口令，防 Key 被引向外部</span></div>
+        <div class="row"><span class="k">代码</span><span class="v"><span class="code">auth.py · api.py:guard</span></span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><span class="n">B</span>限流与拦截</div>
+      <div class="cb">
+        <div class="row"><span class="k">通用</span><span class="v"><span class="code">120/min</span> 按 IP 滑动窗口，超限 429</span></div>
+        <div class="row"><span class="k">登录</span><span class="v"><span class="code">10/min</span>，防口令爆破</span></div>
+        <div class="row"><span class="k">响应</span><span class="v"><span class="code">Retry-After</span> 告知可重试秒数</span></div>
+        <div class="row"><span class="k">代码</span><span class="v"><span class="code">api.py:guard · RateLimiter</span></span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><span class="n">C</span>文件校验与审计</div>
+      <div class="cb">
+        <div class="row"><span class="k">四重</span><span class="v">扩展名 · Content-Type · 文件头 magic · 体积上限</span></div>
+        <div class="row"><span class="k">一致性</span><span class="v">扩展名与真实格式不符即拒绝，伪装后缀过不了</span></div>
+        <div class="row"><span class="k">留痕</span><span class="v">拦截也写审计，安全中心可按结果筛选</span></div>
+        <div class="row"><span class="k">代码</span><span class="v"><span class="code">guard.py:check_upload</span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="exits">
+    <div class="et">失败状态码与响应头</div>
+    <div class="eg">
+      <div class="ex"><span class="c">429</span>请求过于频繁 · Retry-After</div>
+      <div class="ex"><span class="c">401</span>未登录或登录失效 · WWW-Authenticate</div>
+      <div class="ex"><span class="c">400</span>文件头不符 / 扩展名与格式不一致</div>
+      <div class="ex"><span class="c">审计</span>拦截原因、IP、UA 同步落库可复盘</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="fn"><b>口径说明：</b>截图写的「文件三重校验」在代码里是四重（含文件头 magic 判定，且以文件头为准）；上传上限 8MB，鉴权默认演示态关闭，比赛态设 AUTH_REQUIRED=1。</div>
+    <div class="fb">稻安智医 · A-204<br>backend/api.py · auth.py · guard.py</div>
+  </div>
+</div>
+</body></html>

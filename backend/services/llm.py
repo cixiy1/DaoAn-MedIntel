@@ -69,6 +69,17 @@ class Review:
     degraded: bool = False
 
 
+# 单次补全的 token 上限。推理型模型（deepseek-flash 这类）会先写 reasoning_content，
+# 再写正文，两者共用 max_tokens。预算给小了，思考还没结束就用完，正文一个字都出不来。
+_MAX_BUDGET = 2600
+
+
+# 预算阶梯：先按调用方给的值，正文为空且 finish_reason=length 时再放大一档
+def _budget_plan(max_tokens: int) -> list[int]:
+    bigger = min(int(max_tokens * 2.5), _MAX_BUDGET)
+    return [max_tokens] if bigger <= max_tokens else [max_tokens, bigger]
+
+
 @dataclass(frozen=True)
 class ModelEndpoint:
     name: str
@@ -79,21 +90,83 @@ class ModelEndpoint:
 
     async def chat(self, messages: list[dict], max_tokens: int, timeout: float) -> tuple[str, int]:
         started = time.perf_counter()
-        payload = {
-            "model": self.model,
-            "messages": messages,
-            "max_tokens": max_tokens,
-            "temperature": 0.3,
-        }
-        resp = await _http(timeout).post(
-            f"{self.base_url.rstrip('/')}/chat/completions",
-            json=payload,
-            headers={"Authorization": f"Bearer {self.api_key}"},
-        )
-        resp.raise_for_status()
-        data = resp.json()
-        text = (data.get("choices") or [{}])[0].get("message", {}).get("content") or ""
-        return text.strip(), int((time.perf_counter() - started) * 1000)
+        starved = False
+        for budget in _budget_plan(max_tokens):
+            payload = {
+                "model": self.model,
+                "messages": messages,
+                "max_tokens": budget,
+                "temperature": 0.3,
+            }
+            resp = await _http(timeout).post(
+                f"{self.base_url.rstrip('/')}/chat/completions",
+                json=payload,
+                headers={"Authorization": f"Bearer {self.api_key}"},
+            )
+            resp.raise_for_status()
+            choice = (resp.json().get("choices") or [{}])[0]
+            text = ((choice.get("message") or {}).get("content") or "").strip()
+            if text:
+                return text, int((time.perf_counter() - started) * 1000)
+            # finish_reason=length 说明是预算不够，不是模型拒绝回答，换大一点的预算再试一次
+            starved = choice.get("finish_reason") == "length"
+            if not starved:
+                break
+        if starved:
+            raise ValueError("正文为空：推理过程占满输出预算（finish_reason=length）")
+        raise ValueError("空响应")
+
+    async def stream(self, messages: list[dict], max_tokens: int, timeout: float):
+        """逐段吐出 SSE 里的 delta。
+
+        流式连接不适合塞进共享连接池（一次请求要占用几十秒），所以这里单开一个客户端，
+        用完即关。只解析 `data:` 行，`[DONE]` 结束。
+
+        预算被 reasoning 吃光时，整轮一个字都没吐过，此时换更大的预算重来是安全的；
+        已经吐过字的不能再重试，否则会把两段答案拼在一起。
+        """
+        starved = False
+        for budget in _budget_plan(max_tokens):
+            produced = False
+            starved = False
+            payload = {
+                "model": self.model,
+                "messages": messages,
+                "max_tokens": budget,
+                "temperature": 0.3,
+                "stream": True,
+            }
+            timeout_cfg = httpx.Timeout(timeout, connect=min(5.0, timeout), read=timeout)
+            async with httpx.AsyncClient(timeout=timeout_cfg) as client:
+                async with client.stream(
+                    "POST",
+                    f"{self.base_url.rstrip('/')}/chat/completions",
+                    json=payload,
+                    headers={"Authorization": f"Bearer {self.api_key}"},
+                ) as resp:
+                    resp.raise_for_status()
+                    async for raw in resp.aiter_lines():
+                        if not raw or not raw.startswith("data:"):
+                            continue
+                        chunk = raw[5:].strip()
+                        if chunk == "[DONE]":
+                            break
+                        try:
+                            obj = json.loads(chunk)
+                        except json.JSONDecodeError:
+                            continue
+                        choice = (obj.get("choices") or [{}])[0]
+                        if choice.get("finish_reason") == "length":
+                            starved = True
+                        delta = (choice.get("delta") or {}).get("content")
+                        if delta:
+                            produced = True
+                            yield delta
+            if produced:
+                return
+            if not starved:
+                raise ValueError("空响应")
+        raise ValueError("正文为空：推理过程占满输出预算（finish_reason=length）")
 
 
 SYSTEM_PROMPT = """你是水稻病虫害辅助诊断系统的解释模块。
@@ -181,6 +254,30 @@ class ChainLLM:
 
         raise LLMUnavailable("；".join(errors))
 
+    async def stream(self, system: str, user: str, max_tokens: int = 600):
+        """流式补全。主供应商连不上就换备；已经吐过字的不再切，避免半截答案拼接。"""
+        if not self._providers:
+            raise LLMUnavailable("未配置云端模型（缺 API Key）")
+
+        messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+        errors: list[str] = []
+        for provider in self._providers:
+            produced = False
+            try:
+                async for delta in provider.stream(messages, max_tokens, self._timeout + 6):
+                    produced = True
+                    yield delta
+                if produced:
+                    return
+                raise ValueError("空响应")
+            except Exception as exc:
+                errors.append(f"{provider.name}: {type(exc).__name__} {exc}"[:120])
+                log.warning("流式调用 %s 失败：%s", provider.name, exc)
+                if produced:
+                    raise LLMUnavailable("；".join(errors)) from exc
+
+        raise LLMUnavailable("；".join(errors))
+
     async def review(self, image: bytes, category: str, confidence: float) -> Review:
         """灰区样本的云端二次判断。任何异常都不改判，返回 agreed=None。"""
         if self._reviewer is None:
@@ -228,6 +325,10 @@ class NullLLM:
 
     async def complete(self, system: str, user: str, max_tokens: int = 400) -> LLMReply:
         raise LLMUnavailable("未配置云端模型")
+
+    async def stream(self, system: str, user: str, max_tokens: int = 600):
+        raise LLMUnavailable("未配置云端模型")
+        yield ""  # 让函数保持异步生成器语义，调用方用 async for 即可
 
     async def review(self, image: bytes, category: str, confidence: float) -> Review:
         return Review(None, None, "未配置视觉复核模型", "", degraded=True)
